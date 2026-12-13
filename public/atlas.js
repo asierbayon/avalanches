@@ -975,6 +975,7 @@ void main(){
     }
   }
   function resize() {
+    if (small() && w > 830 && chosen?.polys) side.classList.add("fold");
     w = innerWidth;
     h = innerHeight;
     ratio = Math.min(devicePixelRatio, 2);
@@ -1111,10 +1112,12 @@ void main(){
           Math.PI) /
           4
       : yaw;
+    // Leave room for the folded drawer and map tools on narrow screens.
+    const padding = a.polys && small() ? 3.5 : 2.5;
     fly(
       a.x,
       a.z,
-      lim(Math.max(a.w, a.h) * 2.5 * Math.max(1, h / w), 480, 19500),
+      lim(Math.max(a.w, a.h) * padding * Math.max(1, h / w), 480, 19500),
       ang,
       1.05,
     );

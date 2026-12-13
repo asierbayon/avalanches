@@ -16,7 +16,9 @@ function dateLabel(date) {
   if (!date) return "Undated";
   const [year, month, day] = date.split("-");
   if (!month) return year;
-  return [day && Number(day), months[month - 1], year].filter(Boolean).join(" ");
+  return [day && Number(day), months[month - 1], year]
+    .filter(Boolean)
+    .join(" ");
 }
 
 export function catalogue([recent, old], aerial, wet, reference, register) {
@@ -46,7 +48,9 @@ export function filterFootprints(records, source, period) {
   if (periods.length > 1) periods.unshift("all");
   if (!periods.includes(period)) period = periods[0];
   return {
-    source, periods, period,
+    source,
+    periods,
+    period,
     rows: period === "all" ? rows : rows.filter((a) => a.period === period),
   };
 }
@@ -74,7 +78,8 @@ export function sourceName(a) {
 export function footprintDetails(a, fmt) {
   const image = dates[a.source] || a.source === "aerial";
   const kind = [sourceName(a), a.when, "#" + a.number].join(" · ");
-  const titleText = a.source === "wet" ? "Wet-snow avalanche" : types[a.typ] || "Avalanche";
+  const titleText =
+    a.source === "wet" ? "Wet-snow avalanche" : types[a.typ] || "Avalanche";
   const stats = [a.hectares];
   if (a.aspect) stats.unshift(a.aspect + " aspect");
   const lines = [];
@@ -85,7 +90,8 @@ export function footprintDetails(a, fmt) {
   } else if (a.size) stats.push("Size " + a.size);
   if (image) lines.push("Date of imagery");
   if (a.record) lines.push(a.record + " · " + evidence[a.evidence]);
-  if (a.source === "reference") lines.push("Winter reference outline " + a.id.toUpperCase());
+  if (a.source === "reference")
+    lines.push("Winter reference outline " + a.id.toUpperCase());
   if (a.cut) lines.push("Footprint extends beyond this map.");
   return { kind, titleText, desc: [stats.join(" · "), ...lines].join("\n") };
 }
@@ -105,7 +111,9 @@ export function historyControls(records, clear, select) {
     document.getElementById("ava").checked = true;
     source.value = current.source;
     const labels = { all: "All years", undated: "Undated" };
-    period.replaceChildren(...current.periods.map((y) => new Option(labels[y] || y, y)));
+    period.replaceChildren(
+      ...current.periods.map((y) => new Option(labels[y] || y, y)),
+    );
     period.value = current.period;
     period.disabled = current.periods.length === 1;
     // Dates run newest first. Undated records are only selectable by menu.
@@ -113,15 +121,27 @@ export function historyControls(records, clear, select) {
     const index = years.indexOf(current.period);
     older.disabled = years.length < 2 || index === years.length - 1;
     newer.disabled = years.length < 2 || index === 0;
-    older.onclick = () => apply(name, index < 0 ? years.at(-1) : years[index + 1]);
+    older.onclick = () =>
+      apply(name, index < 0 ? years.at(-1) : years[index + 1]);
     newer.onclick = () => apply(name, index < 0 ? years[0] : years[index - 1]);
 
     const count = current.rows.length;
-    const summary = count.toLocaleString("en-US") + (count === 1 ? " footprint" : " footprints");
-    event.replaceChildren(new Option(summary, ""), ...current.rows.map((a) => {
-      const parts = [a.when, sourceName(a), "#" + a.number, a.hectares, a.place || a.aspect];
-      return new Option(parts.filter(Boolean).join(" · "), a.key);
-    }));
+    const summary =
+      count.toLocaleString("en-US") +
+      (count === 1 ? " footprint" : " footprints");
+    event.replaceChildren(
+      new Option(summary, ""),
+      ...current.rows.map((a) => {
+        const parts = [
+          a.when,
+          sourceName(a),
+          "#" + a.number,
+          a.hectares,
+          a.place || a.aspect,
+        ];
+        return new Option(parts.filter(Boolean).join(" · "), a.key);
+      }),
+    );
   }
 
   source.onchange = () => apply(source.value, "all");
@@ -133,6 +153,8 @@ export function historyControls(records, clear, select) {
   };
   return {
     apply,
-    get rows() { return current.rows; },
+    get rows() {
+      return current.rows;
+    },
   };
 }

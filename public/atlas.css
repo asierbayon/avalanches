@@ -343,6 +343,11 @@ kbd {
 #terrainStatus {
   margin-left: 1.92rem;
 }
+#historyNote {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
 #survey {
   margin-top: 0.4rem;
 }
