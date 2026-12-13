@@ -94,6 +94,22 @@ export const regions = [
       ["Unterterzen · SeeJet", 7820, 13490, 5400, -2.44, 0.81],
     ],
   },
+  {
+    ...walensee,
+    id: "wildhaus",
+    name: "Wildhaus",
+    portrait: [13200, 4770, 10200, 3.04, 0.97],
+    stations: ["Wildhaus Oberdorf", "Wildhaus Freienalp", "Gamsalp"],
+    landmarks: ["Wildhaus", "Gamserrugg", "Chäserrugg", "Unterwasser", "Alt St. Johann"],
+    views: [
+      ["Wildhaus · mountain view", 13200, 4850, 8320, 3.02, 0.88],
+      ["Wildhaus · village", 13835, 2178, 2140, 2.9, 0.78],
+      ["Oberdorf · Freienalp", 13430, 4030, 3100, 2.85, 0.8],
+      ["Gamsalp · Gamsalpbahn", 13220, 4680, 4190, 2.8, 0.81],
+      ["Gamserrugg · summit", 12900, 6450, 3800, 2.75, 0.84],
+      ["Gamplüt", 13860, 1480, 3350, 0.62, 0.85],
+    ],
+  },
 ];
 
 export function regionFor(url) {

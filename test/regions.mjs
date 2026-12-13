@@ -8,7 +8,7 @@ const legacy = new URL("https://atlas.test/map/?lang=en#camera=1,2,3,4,5&item=r1
 assert.equal(regionFor(legacy).id, "davos");
 assert.equal(regionFor(new URL("?region=invalid", legacy)).id, "davos");
 assert.equal(dataPath(regionFor(legacy)), "data/");
-assert.deepEqual(regions.map((r) => r.id), ["davos", "arosa", "laax", "flumserberg"]);
+assert.deepEqual(regions.map((r) => r.id), ["davos", "arosa", "laax", "flumserberg", "wildhaus"]);
 
 const walensee = {
   data: "walensee",
@@ -42,6 +42,13 @@ const expected = {
     summit: "Leist",
     lift: "BergJet (Tannenboden - Maschgenkamm)",
     run: "Chrüzpiste",
+  },
+  wildhaus: {
+    ...walensee,
+    villages: ["Wildhaus"],
+    summit: "Gamserrugg",
+    lift: "Gamsalpbahn",
+    run: "Oberdorf-Wildhaus",
   },
 };
 

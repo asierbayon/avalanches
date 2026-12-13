@@ -32,7 +32,7 @@ python -B scripts/model_extent.py "$scratch/extent_kt_gr.json" --region laax
 npm test
 ```
 
-The Walensee square (Flumserberg) has no Graubünden terrain model. The square origins in `region.py` and `public/regions.js` must agree. Updated survey or ski exports may change counts, source credits and indices used in saved links. Leave the original Davos arrays in place to preserve legacy links.
+The Walensee square (Flumserberg and Wildhaus) has no Graubünden terrain model. The square origins in `region.py` and `public/regions.js` must agree. Updated survey or ski exports may change counts, source credits and indices used in saved links. Leave the original Davos arrays in place to preserve legacy links.
 
 ## StorMe sources
 

@@ -9,9 +9,9 @@ Choose a region from the map header or press / to search for a region, village, 
 | [Davos Klosters](http://127.0.0.1:4587/) | E 2772000, N 1197000 | 289 | 82 | 2,251 |
 | [Arosa Lenzerheide](http://127.0.0.1:4587/?region=arosa) | E 2755000, N 1190000 | 381 | 63 | 546 |
 | [Laax Flims Falera](http://127.0.0.1:4587/?region=laax) | E 2728000, N 1201000 | 290 | 54 | 1,278 |
-| [Flumserberg](http://127.0.0.1:4587/?region=flumserberg) | E 2731000, N 1232000 | 258 | 67 | 1,345 |
+| [Flumserberg](http://127.0.0.1:4587/?region=flumserberg), [Wildhaus](http://127.0.0.1:4587/?region=wildhaus) | E 2731000, N 1232000 | 258 | 67 | 1,345 |
 
-Counts include neighbouring ski areas in each square. A route can have several mapped segments or polygons. Purple marks pistes with no recorded grade. Try **Urdenbahn** in Arosa Lenzerheide or **Falera - Curnius** in Laax Flims Falera.
+Flumserberg and Wildhaus open different views of the same Walensee square. Counts include neighbouring ski areas in each square. A route can have several mapped segments or polygons. Purple marks pistes with no recorded grade. Try **Urdenbahn** in Arosa Lenzerheide or **Falera - Curnius** in Laax Flims Falera.
 
 Drag with one finger or the mouse to pan. Choose **Orbit** and drag sideways to rotate or vertically to tilt. Switch back to **Pan** to move around. Pinch to zoom, twist two fingers to rotate, or tap the compass to face north. With a mouse, scroll to zoom at the pointer and Shift-drag or right-drag to orbit. Arrow keys pan, Shift + arrows rotate and tilt, and + or − zoom.
 
