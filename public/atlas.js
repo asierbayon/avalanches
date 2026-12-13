@@ -1,3 +1,4 @@
+import { addWinterBuildings } from "./winter-buildings.js";
 import { winterForestMaterial } from "./winter-forest.js";
 import { winterShader, winterTextures } from "./winter-terrain.js";
 import { dataPath, regionFor, regionLink, regions } from "./regions.js";
@@ -352,49 +353,7 @@ gl_FragColor=vec4(mix(land,vec3(.86,.915,.96),smoothstep(0.,1.,(dist-haze*.76)/1
   const groupB = new T.Group(),
     groupF = new T.Group();
   scene.add(groupB, groupF);
-  const buildingMat = new T.ShaderMaterial({
-    side: T.DoubleSide,
-    vertexShader: `
-attribute float roof; varying float isRoof;varying vec3 loc;
-void main(){loc=position;isRoof=roof;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 loc;varying float isRoof;
-void main(){vec3 n=normalize(cross(dFdx(loc),dFdy(loc)));
-float L=dot(n,normalize(vec3(-.62,.68,-.52)));
-vec3 c=mix(vec3(.84,.794,.69),vec3(.365,.43,.50),isRoof);
-gl_FragColor=vec4(c*(.87+.37*L)+max(n.y,0.)*.105,1.);}`,
-  });
-  function houses() {
-    const data = new Uint16Array(buildings);
-    for (let i = 0; i < data.length; ) {
-      const tile = data[i];
-      let j = i,
-        n = 0;
-      while (j < data.length && data[j] === tile) {
-        n += data[j + 2];
-        j += 3 + data[j + 2] * 3;
-      }
-      const verts = new Float32Array(n * 3),
-        roof = new Uint8Array(n);
-      for (let l = 0; i < j; ) {
-        const type = data[i + 1],
-          count = data[i + 2];
-        i += 3;
-        for (let t = 0; t < count; t++, i += 3, l++) {
-          verts[l * 3] = data[i] / 3;
-          verts[l * 3 + 1] = data[i + 2] / 10;
-          verts[l * 3 + 2] = data[i + 1] / 3;
-          roof[l] = type;
-        }
-      }
-      const g = new T.BufferGeometry();
-      posAttr(g, verts);
-      g.setAttribute("roof", new T.BufferAttribute(roof, 1));
-      const m = new T.Mesh(g, buildingMat);
-      m.userData.tile = tile;
-      groupB.add(m);
-    }
-  }
-  houses();
+  addWinterBuildings(T, groupB, buildings);
   const treeMat = winterForestMaterial(T);
   function forest() {
     const a = new Uint16Array(trees);

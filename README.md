@@ -49,6 +49,8 @@ See [how to rebuild the regional maps](scripts/regions.md) for the new terrain, 
 - `regions.js` defines origins, asset paths, camera presets and regional view links.
 
 - `atlas.js` loads assets and controls terrain rendering, map navigation, selection and view links.
+- `winter-terrain.js` uses elevation and slope to shade snow and rock. A fixed northwest light casts ridge shadows. The winter colours are illustrative and provide no information about current snow cover or avalanche danger.
+- `winter-forest.js` draws snow on the instanced conifers. `winter-buildings.js` adds illustrative roofs, façades and windows to the surveyed meshes.
 - `navigation.js` handles pointer gestures and transitions between one and two fingers.
 - `avalanches.js` indexes footprints and handles source and year filtering and inspection details.
 - `explorer.js` implements search and terrain profiles. Profiles sample the height model along the mapped line. Segments can cover only part of a route.
