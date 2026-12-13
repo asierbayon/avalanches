@@ -63,9 +63,11 @@ vec3 winterSurface(vec2 uv, float altitude, float b, vec3 coverMask) {
   float cliff = smoothstep(.20, .38, exposure);
   float alpine = smoothstep(420., 1220., altitude + 210. * drift + 65. * grit);
 
-  vec3 snow = mix(vec3(.37,.52,.70), vec3(.86,.92,.98), smoothstep(.24,.80,b));
-  snow += vec3(.145,.074,.006) * smoothstep(.72,.94,b);
-  snow += .028 * drift + .025 * grit + .053 * powder;
+  vec3 snow = mix(vec3(.37,.52,.70), vec3(.81,.88,.945), smoothstep(.24,.81,b));
+  snow += vec3(.19,.112,.025) * clamp((b - .695) / .30, 0., 1.);
+  // Preserve relief in bright snow and add wind-scoured texture up close.
+  snow += .028 * drift + .036 * grit + .074 * powder;
+  snow += .16 * (b - texture2D(relief, uv, 2.).r);
   vec3 stone = mix(vec3(.19,.25,.33), vec3(.71,.68,.63), b);
   stone += grit * .16 + powder * .11;
   vec3 meadow = mix(vec3(.34,.42,.49), vec3(.81,.82,.76), b);
@@ -79,3 +81,42 @@ vec3 winterSurface(vec2 uv, float altitude, float b, vec3 coverMask) {
   land *= 1. - .23 * coverMask.g * wood - .36 * coverMask.b * bld;
   return land;
 }`;
+
+// The map ends at the survey boundary. A pale blue horizon keeps its
+// silhouette distinct without inventing mountains beyond the data.
+export function winterSky(T) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  const sky = ctx.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0, "#95bfdf");
+  sky.addColorStop(.32, "#d6e7f1");
+  sky.addColorStop(.62, "#eef3f5");
+  sky.addColorStop(1, "#d2e1eb");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 2, 512);
+  const background = new T.CanvasTexture(canvas);
+  background.colorSpace = T.SRGBColorSpace;
+  return background;
+}
+
+// A repeatable surface for the mapped lake polygons. Canvas patterns
+// follow the map transform so ripples stay still while the camera moves.
+export function lakePattern(ctx) {
+  const tile = document.createElement("canvas");
+  tile.width = tile.height = 256;
+  const water = tile.getContext("2d");
+  water.fillStyle = "#3c96ad";
+  water.fillRect(0, 0, 256, 256);
+  let seed = 39;
+  const next = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 2400; i++) {
+    const x = next() * 256, y = next() * 256;
+    const length = 3 + next() ** 2 * 23;
+    water.fillStyle = i % 2 ? "#bce8ef24" : "#19537728";
+    water.fillRect(x, y, length, 1);
+    if (x + length > 256) water.fillRect(x - 256, y, length, 1);
+  }
+  return ctx.createPattern(tile, "repeat");
+}

@@ -106,3 +106,28 @@ void main() {
 }`,
   });
 }
+
+// Anchor near trees to the snow. Batch soft blue silhouettes into the
+// existing detail canvas, below the roads and the ski and survey layers.
+export function treeShadows(ctx, forest, left, top, span) {
+  const path = new Path2D();
+  for (const tile of forest.children) {
+    const { x, z } = tile.userData;
+    if (x < left - 320 || x > left + span + 250 ||
+        z < top - 320 || z > top + span + 250) continue;
+    const points = tile.geometry.attributes.trunk.array;
+    for (let i = 0; i < points.length; i += 4) {
+      const u = points[i], v = points[i + 2], height = points[i + 3];
+      if (u < left - height || u > left + span ||
+          v < top - height || v > top + span) continue;
+      const r = height * .14;
+      path.moveTo(u, v);
+      path.lineTo(u + r * 2, v);
+      path.lineTo(u + height, v + height);
+      path.lineTo(u, v + r * 2);
+      path.closePath();
+    }
+  }
+  ctx.fillStyle = "#28497944";
+  ctx.fill(path);
+}

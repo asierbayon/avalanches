@@ -1,6 +1,6 @@
 import { addWinterBuildings } from "./winter-buildings.js";
-import { winterForestMaterial } from "./winter-forest.js";
-import { winterShader, winterTextures } from "./winter-terrain.js";
+import { treeShadows, winterForestMaterial } from "./winter-forest.js";
+import { lakePattern, winterShader, winterSky, winterTextures } from "./winter-terrain.js";
 import { dataPath, regionFor, regionLink, regions } from "./regions.js";
 import { catalogue, footprintDetails, historyControls, sourceName } from "./avalanches.js";
 import { icons } from "./icons.js";
@@ -57,7 +57,7 @@ async function boot() {
     ray = new T.Raycaster(),
     world = new T.Group();
   scene.add(world);
-  scene.background = new T.Color(0xdfe9ef);
+  scene.background = winterSky(T);
   const lim = (n, a, b) => Math.max(a, Math.min(n, b)),
     fmt = (x) => Math.round(x).toLocaleString("en-US"),
     yes = (id) => $(id).checked,
@@ -169,6 +169,7 @@ async function boot() {
   lens.width = lens.height = 2048;
   const detail = lens.getContext("2d"),
     local = new T.CanvasTexture(lens);
+  let waterFill;
   local.flipY = false;
   local.anisotropy = 4;
   let locX = -5000,
@@ -205,6 +206,7 @@ async function boot() {
     d.setTransform(s, 0, 0, s, -u * s, -v * s);
     d.lineCap = "round";
     d.lineJoin = "round";
+    if (yes("wood") && span <= 1280) treeShadows(d, groupF, u, v, span);
     if (yes("roads")) {
       const batches = {};
       for (const [k, p, l, t, r, b] of localRoads) {
@@ -223,11 +225,13 @@ async function boot() {
         }
       }
       if (batches.water) {
-        d.fillStyle = "#4cabc3";
+        waterFill ??= lakePattern(d);
+        d.fillStyle = waterFill;
         d.fill(batches.water);
       }
       stroke("stream", "#4593b2bd", 1.6);
-      stroke("river", "#439ab5", 5);
+      stroke("river", "#307e9c", 5);
+      stroke("river", "#68b5c7", 3);
       stroke("footway", "#887970ae", 1.4, [3, 2]);
       stroke("path", "#765d458c", 1.4, [2, 2]);
       stroke("trail", "#8052429f", 1.5, [3, 2]);
@@ -241,7 +245,11 @@ async function boot() {
       ];
       for (const [k, w] of streets) stroke(k, "#6b777d", w + 1.4);
       for (const [k, w] of streets)
-        stroke(k, w > 5.9 ? "#f9d793" : "#fbf8ef", w);
+        stroke(k, w > 5.9 ? "#e9c285" : "#fbf8ef", w);
+      if (span <= 3000) {
+        stroke("primary", "#fff9e4cf", .65, [5, 5]);
+        stroke("secondary", "#fff9e4cf", .55, [5, 5]);
+      }
       stroke("rail", "#343f48", 3);
       stroke("rail", "#f9f8f4", 1.25, [5, 5]);
       d.setLineDash([]);
@@ -286,6 +294,8 @@ ${winterShader(renderer.capabilities.isWebGL2)}
 void main(){
  float b=texture2D(relief,at).r;
  vec3 land=winterSurface(at,altitude,b,texture2D(cover,at).rgb);
+ float air = smoothstep(0.,1.,(dist-haze*.72)/13000.);
+ land=mix(land,vec3(.81,.885,.95),air*.47);
  if(showTerrain){
    vec2 zones=texture2D(avalancheMap,at).${renderer.capabilities.isWebGL2 ? "rg" : "ra"};
    vec3 tint=zones.r*vec3(.83,.16,.56)+zones.g*vec3(.03,.68,.78);
@@ -301,7 +311,7 @@ void main(){
  vec2 off=abs(p-.5);
  land=mix(land,mix(base,m2.rgb*(.86+.18*b),m2.a),1.-smoothstep(.43,.497,max(off.x,off.y)));
 }
-gl_FragColor=vec4(mix(land,vec3(.86,.915,.96),smoothstep(0.,1.,(dist-haze*.76)/14000.)*.42),1.);
+gl_FragColor=vec4(land,1.);
 }`,
     side: T.DoubleSide,
   });
@@ -843,7 +853,9 @@ gl_FragColor=vec4(mix(land,vec3(.86,.915,.96),smoothstep(0.,1.,(dist-haze*.76)/1
         );
       }
   }
-  let pending = false;
+  // Boot calls draw() synchronously after resize and link restoration.
+  // Coalesce their requests so the first view only renders once.
+  let pending = true;
   function mark() {
     const pin = $("pin");
     pin.hidden = !chosen || !!chosen.path;
