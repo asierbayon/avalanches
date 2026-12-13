@@ -1,17 +1,16 @@
 """Clip historical avalanche outlines to the atlas. See scripts/avalanche_history.md."""
 
 import json
-import sys
-from pathlib import Path
+from region import region
 
 import shapefile
 import shapely
 from pyproj import Transformer
 from shapely.geometry import box, shape
 
-source = Path(sys.argv[1])
-target = Path(__file__).resolve().parents[1] / "public/data"
-bounds = box(2772000, 1177000, 2792000, 1197000)
+source, target, extent = region()
+bounds = box(*extent)
+west, _, _, north = extent
 lv03 = Transformer.from_crs(21781, 2056, always_xy=True)
 
 
@@ -26,7 +25,7 @@ def polygons(g):
 
 def ring(line):
     return [c for x, y in list(line.coords)[:-1]
-            for c in (round(x - 2772000, 1), round(1197000 - y, 1))]
+            for c in (round(x - west, 1), round(north - y, 1))]
 
 
 def outline(g, **metadata):
@@ -69,8 +68,10 @@ def reference():
 
 
 def register():
+    directory = source if target.name == "data" else source / target.name
+
     def features(file):
-        return json.loads((source / file).read_text())["features"]
+        return json.loads((directory / file).read_text())["features"]
 
     # Several footprints can share an event. Some event points lie outside the map.
     events = {f["properties"]["primaerschluessel_bi_id"]: f["properties"]
@@ -88,8 +89,23 @@ def register():
 
 for dataset in (aerial, wet, reference, register):
     rows = sorted(dataset(), key=lambda r: (r["date"], r["area"], r["id"]), reverse=True)
-    if not rows or len({r["id"] for r in rows}) != len(rows):
+    if (not rows and dataset == register) or len({r["id"] for r in rows}) != len(rows):
         raise ValueError(f"Missing data or duplicate IDs in {dataset.__name__}")
     (target / f"{dataset.__name__}.json").write_text(
         json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(dataset.__name__, len(rows))
+
+# Preserve the original Davos survey arrays and their index-based links.
+if target.name != "data":
+    surveys = []
+    for filename in ("aval_outlines16012019.shp", "outlines2018.shp"):
+        rows = []
+        with shapefile.Reader(str(source / filename)) as reader:
+            for f in reader.iterShapeRecords(bbox=extent):
+                r = f.record
+                rows.extend(outline(shape(f.shape.__geo_interface__), id=r.oid,
+                                    alt=round(r.start_zone or 0), end=round(r.dpo_alt or 0),
+                                    aspect=r.aspect, typ=r.typ, size=r.sze))
+        surveys.append(sorted(rows, key=lambda r: r["area"], reverse=True))
+        print(filename, len(rows))
+    (target / "paths.json").write_text(json.dumps(surveys, separators=(",", ":")) + "\n")
