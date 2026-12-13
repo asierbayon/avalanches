@@ -1,3 +1,4 @@
+import { winterShader, winterTextures } from "./winter-terrain.js";
 import { dataPath, regionFor, regionLink, regions } from "./regions.js";
 import { catalogue, footprintDetails, historyControls, sourceName } from "./avalanches.js";
 import { icons } from "./icons.js";
@@ -248,6 +249,7 @@ async function boot() {
   }
 
   const uni = {
+    ...winterTextures(T, heights, renderer.capabilities.isWebGL2),
     bounds: { value: new T.Vector3() },
     nearMap: { value: local },
     relief: { value: relief },
@@ -264,8 +266,9 @@ async function boot() {
   const landMat = new T.ShaderMaterial({
     uniforms: uni,
     vertexShader: `
-varying vec2 at;varying float dist;
+varying vec2 at;varying float dist, altitude;
 void main(){
+ altitude=position.y;
  at=position.xz/20000.;
  vec4 p=modelViewMatrix*vec4(position,1.);
  dist=-p.z;
@@ -276,13 +279,11 @@ uniform sampler2D relief,cover,streets,paint,nearMap;uniform vec3 bounds;
 uniform sampler2D avalancheMap;
 uniform bool showTerrain;
 uniform float road,wood,bld,haze;
-varying vec2 at;varying float dist;
+varying vec2 at;varying float dist, altitude;
+${winterShader(renderer.capabilities.isWebGL2)}
 void main(){
  float b=texture2D(relief,at).r;
- vec3 land=mix(vec3(.16,.245,.333),vec3(.996,.997,1.),b);
- vec3 f=texture2D(cover,at).rgb;
- land*=1.-.28*f.g*wood-.32*f.b*bld;
- land=mix(land,vec3(.045,.14,.16)+vec3(.37,.43,.425)*b,wood*smoothstep(.03,.94,f.r)*.92);
+ vec3 land=winterSurface(at,altitude,b,texture2D(cover,at).rgb);
  if(showTerrain){
    vec2 zones=texture2D(avalancheMap,at).${renderer.capabilities.isWebGL2 ? "rg" : "ra"};
    vec3 tint=zones.r*vec3(.83,.16,.56)+zones.g*vec3(.03,.68,.78);
