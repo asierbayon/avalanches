@@ -38,7 +38,9 @@ def outline(g, **metadata):
     parts = [[ring(p.exterior), *map(ring, p.interiors)] for p in polygons(simplified)]
     if not parts:
         raise ValueError(f"Lost footprint {metadata}")
-    yield dict(**metadata, area=round(g.area), cut=not bounds.covers(g), polys=parts)
+    # A StorMe event can include sub-square-metre fragments.
+    area = round(g.area) or round(g.area, 3)
+    yield dict(**metadata, area=area, cut=not bounds.covers(g), polys=parts)
 
 
 def aerial():

@@ -32,7 +32,7 @@ export function catalogue([recent, old], aerial, wet, reference, register) {
       a.period = a.date.split("-")[0] || "undated";
       a.when = dateLabel(a.date);
       a.number = i + 1;
-      a.hectares = (a.area / 10000).toFixed(2) + " ha";
+      a.hectares = a.area < 50 ? "<0.01 ha" : (a.area / 10000).toFixed(2) + " ha";
       all.push(a);
     });
   }
