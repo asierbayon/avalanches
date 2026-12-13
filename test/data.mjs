@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { catalogue, filterFootprints, footprintDetails } from "../public/avalanches.js";
 
 const read = (name) => readFileSync(new URL("../public/data/" + name, import.meta.url));
 const json = (name) => JSON.parse(read(name));
@@ -39,9 +40,41 @@ for (const name of ["runs.json", "lifts.json"]) {
 }
 const surveys = json("paths.json");
 assert.equal(surveys.length, 2);
-for (const events of surveys) {
-  assert.ok(events.length && events.every((e) => e.area > 0 && e.polys.length));
+const records = catalogue(
+  surveys, json("aerial.json"), json("wet.json"), json("reference.json"), json("register.json"),
+);
+assert.equal(records.all.length, 2251);
+assert.equal(new Set(records.all.map((a) => a.key)).size, records.all.length);
+for (const a of records.all) {
+  assert.ok(a.area > 0 && a.polys.length, a.key);
+  for (const polygon of a.polys) {
+    assert.ok(polygon.length);
+    for (const ring of polygon) {
+      assert.ok(ring.length >= 6 && ring.length % 2 === 0, a.key);
+      assert.ok(ring.every((n) => Number.isFinite(n) && n >= 0 && n <= 20000), a.key);
+    }
+  }
+  const details = footprintDetails(a, String);
+  assert.doesNotMatch(JSON.stringify(details), /NaN|undefined|Invalid Date/);
 }
+const filtered = (source, year) => filterFootprints(records, source, year).rows;
+assert.equal(filtered("2018")[12].key, "2018-16446", "Legacy survey selection");
+assert.equal(filtered("2019")[0].key, "2019-733");
+assert.equal(filtered("aerial").length, 440);
+assert.ok(records.aerial.every((a) => a.when === "25 Feb 1999"));
+assert.equal(filtered("all", "1999").length, 516, "Include both the survey and register");
+assert.equal(filtered("wet").length, 234);
+assert.equal(filtered("all", "2020/21").length, 6);
+assert.equal(new Set(records.register.map((a) => a.record)).size, 519);
+assert.equal(filtered("register", "undated").length, 29);
+assert.equal(filtered("register", "1602")[0].when, "Jan 1602");
+assert.equal(filtered("register", "2026").length, 24);
+assert.equal(records.all[0].when, "14 Apr 2026");
+const presumed = filtered("register", "2026").filter((a) => a.evidence === "vermutet");
+assert.equal(presumed.length, 18);
+assert.ok(presumed.every((a) => a.when === "Feb 2026"));
+assert.equal(filterFootprints(records, "bogus", "bad").rows, records.all);
+
 for (const name of ["surface.webp", "relief.jpg", "roads.png", "labels.json"]) {
   assert.ok(read(name).length);
 }

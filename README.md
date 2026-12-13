@@ -2,17 +2,35 @@
 
 The app uses WebGL and serves static assets from `public/`. From this folder, run `npm run dev` with Python 3 available and open [the local atlas](http://127.0.0.1:4587/). Alternatively, serve `public/` with any static HTTP server. All map assets and the Three.js runtime are local. There is no build step or API key.
 
-Press / to search villages, mountains, pistes and lifts. Choose a survey and footprint, or click a map feature. Use the link icon to copy a URL with the current camera, layers and selection. The URL does not grant new access. The historical surveys cannot establish current avalanche danger or whether a piste is open.
+Press / to search villages, mountains, pistes and lifts. Click a feature or choose a footprint from the map controls. Use the link icon to copy a URL with the current camera, layers and selection. The URL does not grant new access. The historical surveys cannot establish current avalanche danger or whether a piste is open.
 
 Turn on **Avalanche terrain** under **Avalanches** to see potential release areas in pink and simulated paths and runout in turquoise. Click bare terrain to inspect the model at that point. The layer loads locally on first use and stays independent of the historical footprints and the woodland switch. It provides no live forecast. Unshaded terrain can still be hazardous.
+
+## Historical avalanche footprints
+
+The atlas opens with all 2,251 footprints visible. Filter by source and year under **Avalanches**, use the arrows to step between available years, or select a footprint to fly to it. Click repeatedly where outlines overlap to cycle through them. Shared links preserve both filters and the selected outline. Original 2018 and 2019 survey links still work.
+
+| Source | Coverage | Footprints |
+| --- | --- | ---: |
+| Graubünden StorMe | January 1602 to April 2026, including 29 undated outlines | 559 |
+| Aerial imagery | 25 February 1999 | 440 |
+| Selected wet-snow avalanches | 2011–2014 | 234 |
+| SPOT6 imagery | 24 January 2018 | 739 |
+| SPOT6 imagery | 16 January 2019 | 273 |
+| Reference photographs | Winter 2020/21 | 6 |
+
+Footprints may cover the same avalanche in different sources. A single StorMe record can also include several outlines. Lighter shading marks presumed extents. Imagery dates indicate when the image was acquired. Register dates use the recorded precision, with unknown dates grouped under **Undated**. Coverage varies by source and year, so counts cannot establish trends or current conditions.
+
+See [source credits, licenses and rebuild instructions](scripts/avalanche_history.md) for the four additional datasets. The aerial survey, StorMe and ODbL extracts are distributed separately.
 
 ## Source files
 
 - `atlas.js` loads assets and controls terrain rendering, map navigation, selection and view links.
+- `avalanches.js` indexes footprints and handles source and year filtering and inspection details.
 - `explorer.js` implements search and terrain profiles. Profiles sample the height model along the mapped line. Segments can cover only part of a route.
 - `index.html`, `atlas.css` and `icons.js` define the interface.
 - `data/` contains Swiss LV95 extracts. Map coordinates are metres east and south from E 2772000, N 1197000. The binary assets are gzip streams. Serve as binary without manually applying a Content-Encoding header. If your host applies transfer compression automatically, it should leave the original bytes intact after browser decompression.
-- `npm test` checks JavaScript syntax and the bundled map data. For browser checks, search for Jatzpiste, confirm its profile, toggle woodland, copy and reopen the link, inspect both survey dates and fly to Davos Dorf.
+- `npm test` checks JavaScript syntax and the bundled map data. For browser checks, search for Jatzpiste, confirm its profile, toggle woodland, copy and reopen the link, inspect a survey and a StorMe entry and fly to Davos Dorf.
 
 ## Avalanche terrain data
 
