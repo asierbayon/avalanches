@@ -32,7 +32,33 @@ python -B scripts/model_extent.py "$scratch/extent_kt_gr.json" --region laax
 npm test
 ```
 
-The Walensee square (Flumserberg, Wildhaus and Chäserrugg) has no Graubünden terrain model. The square origins in `region.py` and `public/regions.js` must agree. Updated survey or ski exports may change counts, source credits and indices used in saved links. Leave the original Davos arrays in place to preserve legacy links.
+Rebuild the separate Walensee terrain grid below if needed. The square origins in `region.py` and `public/regions.js` must agree. Updated survey or ski exports may change counts, source credits and indices used in saved links. Leave the original Davos arrays in place to preserve legacy links.
+
+## Experimental Walensee avalanche terrain
+
+The Graubünden simulation ends outside this map. The atlas estimates potential release and flow for Flumserberg, Wildhaus and Chäserrugg with [AutoATES v3.0, ISSW 2026 snapshot](https://github.com/AutoATES/autoATES-v3.0-issw) (Sykes, Knies, Haegeli, Anthony-Malone & Statham) and [AvaFrame com4FlowPy](https://docs.avaframe.org/en/latest/moduleCom4FlowPy.html). This is an independent experiment with the western Canadian defaults. It has no local calibration or validation. Neither scenario estimates a Swiss return period, current danger or route safety.
+
+1. Average the 2026 swissALTI3D 2 m elevations onto a 10 m LV95 grid. Count 1 m NFI vegetation samples taller than 5 m in each cell as a canopy percentage proxy. Prefer 2018 over 2017 where both are available. The missing samples in this extract are on Walensee and count as open. Run on a 26 km square to allow flows from up to 3 km beyond the visible map. Longer paths from outside the buffer can be missed.
+2. Use the snapshot's slope, wind shelter and forest membership functions and 1,000 m² sieve. The Typical scenario uses the upstream `frequent` settings (release threshold 0.25 and reach angle 30°). Infrequent uses `extreme` (0.05 and 18°). Pass the sieved release cells and scaled forest cover to the same Numba kernel as the workshop. Each worker runs a subset of starts over the whole domain. Union cells reached at least once. These are binary footprints, without intensity or ATES ratings.
+3. Crop to the original map. Omit cells centred on the Swiss Base Map water polygons in the bundled `ways.bin` after simulation. This keeps the overlay and point queries consistent along steep shores. Write `public/data/walensee/avalanche-terrain.bin` as one gzip stream containing Typical then Infrequent, each 2000 × 2000 cells in rows starting at the northwest corner. As on the other maps, each cell has a release byte then a flow byte (0 or 255). Release takes precedence in overlaps.
+
+Run from the project root in a separate Python environment. The following uses Debian 13 with system Python 3.13 and python3-gdal 3.10.3 installed. The upstream repositories stay outside the atlas. Only the raster steps and the Numba engine are needed. Allow about 1 GB of working memory per worker plus the main process.
+
+```sh
+model="$scratch/walensee-model"
+mkdir -p "$model"
+git clone https://github.com/AutoATES/autoATES-v3.0-issw.git "$model/autoates-src"
+git -C "$model/autoates-src" checkout 5558c16469173cd14725576c1a5a60b7a8e14628
+git clone https://github.com/OpenNHM/AvaFrame.git "$model/avaframe-src"
+git -C "$model/avaframe-src" checkout c745a2dec4a7978ac9a8ef100068fae7f6db6d13
+uv venv --python /usr/bin/python3 --system-site-packages "$model/venv"
+py="$model/venv/bin/python"
+uv pip install --python "$py" numpy==2.5.5 rasterio==1.5.2 scipy==1.18.1 numba==0.68.1 psutil==7.2.2 geopandas==1.2.1 pandas==3.1.2 shapely==2.2.0 scikit-image==0.26.0
+"$py" -B scripts/walensee_inputs.py "$scratch" "$model"
+PYTHONPATH="$model/autoates-src:$model/avaframe-src" NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  "$py" -B scripts/walensee_terrain.py "$model" --workers 4
+npm test
+```
 
 ## StorMe sources
 

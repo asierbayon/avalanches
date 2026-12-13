@@ -10,7 +10,7 @@ from region import region
 
 source, target, bounds = region()
 if target.name == "walensee":
-    raise SystemExit("The Graubünden avalanche model does not cover Walensee.")
+    raise SystemExit("For Walensee use walensee_terrain.py. See regions.md for inputs.")
 # Both source shapefiles use Swiss LV95. The simulation outlines lack a .prj.
 grid = from_origin(bounds[0], bounds[3], 5, 5)
 
