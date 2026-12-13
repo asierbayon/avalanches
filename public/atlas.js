@@ -1069,7 +1069,22 @@ void main(){
     status.hidden = !yes("terrain") || !terrainLoading;
     uni.showTerrain.value = yes("terrain") && !!uni.avalancheMap.value;
     $("terrainKey").hidden = !uni.showTerrain.value;
+    if (chosen && !chosen.path && !chosen.house && !chosen.place)
+      $("desc").textContent = pointDescription(chosen);
     request();
+  }
+  function pointDescription({ x, z }) {
+    const coords = "E " + fmt(2772000 + x) + "   N " + fmt(1197000 - z);
+    if (!uni.showTerrain.value) return coords;
+    const cell = (v) => lim(Math.floor(v / 5), 0, terrainSize - 1);
+    const i = 2 * (cell(z) * terrainSize + cell(x));
+    const data = uni.avalancheMap.value.image.data;
+    const zone = data[i]
+      ? "Potential avalanche release area"
+      : data[i + 1]
+        ? "Avalanche flow path or runout"
+        : "Unshaded terrain · Safety unknown";
+    return coords + "\n10-year scenario · " + zone;
   }
   function centerFeature() {
     if (!chosen) return;
@@ -1157,7 +1172,7 @@ void main(){
     } else {
       kind = "Terrain · Swiss grid LV95";
       titleText = fmt(height(a.x, a.z)) + " m elevation";
-      desc = "E " + fmt(2772000 + a.x) + "   N " + fmt(1197000 - a.z);
+      desc = pointDescription(a);
     }
     $("title").textContent = titleText;
     $("kind").textContent = kind;

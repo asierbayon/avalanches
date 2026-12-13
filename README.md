@@ -4,7 +4,7 @@ The app uses WebGL and serves static assets from `public/`. From this folder, ru
 
 Press / to search villages, mountains, pistes and lifts. Choose a survey and footprint, or click a map feature. Use the link icon to copy a URL with the current camera, layers and selection. The URL does not grant new access. The historical surveys cannot establish current avalanche danger or whether a piste is open.
 
-Turn on **Avalanche terrain** under **Avalanches** to see potential release areas in pink and simulated paths and runout in turquoise. The layer loads locally on first use and stays independent of the historical footprints and the woodland switch. It provides no live forecast. Unshaded terrain can still be hazardous.
+Turn on **Avalanche terrain** under **Avalanches** to see potential release areas in pink and simulated paths and runout in turquoise. Click bare terrain to inspect the model at that point. The layer loads locally on first use and stays independent of the historical footprints and the woodland switch. It provides no live forecast. Unshaded terrain can still be hazardous.
 
 ## Source files
 
