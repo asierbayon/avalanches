@@ -121,8 +121,8 @@
             <select id="period" aria-label="Avalanche year or winter"></select>
             <button id="newer" aria-label="Later year" title="Later year">›</button>
           </div>
-          <select id="event" aria-label="Inspect a mapped avalanche"></select>
-          <p id="historyNote">Historical coverage is incomplete. Footprints can overlap.</p>
+          <select id="event" aria-label="Inspect a mapped footprint" aria-describedby="historyNote"></select>
+          <p id="historyNote" role="status"></p>
         </div>
         <div class="section">
           <div class="heading">Landscape</div>
@@ -290,12 +290,25 @@
         Choose a ski region in the header. Search for a run, lift or place. Filter footprints by source
         and year, then choose one to fly to it. Click an overlap repeatedly
         to inspect each outline. Lighter outlines indicate presumed extents.
-        Counts include overlapping records from different sources. Copy a view link to reopen the
+        Copy a view link to reopen the
         same camera angle and layers. Zoom into a village to see roof forms,
         individual tree symbols and house numbers. Distances and the scale at
         the centre of the view are approximate horizontal measurements. Profiles
         sample terrain along a mapped line, including the ground beneath lifts.
         Runs may be split across multiple mapped segments.
+      </p>
+      <p>
+        <strong>Why do some years show so few footprints?</strong>
+        The map counts available outlines. Some years have only selected
+        register entries. Others include hundreds of outlines from a single
+        image survey. Sources can overlap, and the year picker skips years
+        with no outlines. You can’t infer annual avalanche totals from the map.
+      </p>
+      <p>
+        For example, the Davos map has one StorMe footprint for 2017.
+        A separate <a href="https://doi.org/10.16904/envidat.134" target="_blank">Davos study</a>
+        recorded 1,522 avalanches that calendar year in its study area.
+        The public data file gives release dates without coordinates or outlines.
       </p>
       <p>
         ©

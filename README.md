@@ -33,6 +33,8 @@ The Davos register spans January 1602 to April 2026 and includes 29 undated outl
 
 Footprints may cover the same avalanche in different sources. A single StorMe record can also include several outlines. Lighter shading marks presumed extents. Imagery dates indicate when the image was acquired. Register dates use the recorded precision, with unknown dates grouped under **Undated**. Coverage varies by source and year, so counts cannot establish trends or current conditions.
 
+The note below the year filter shows which sources contribute outlines. The arrows skip years without outlines. [StorMe recording guidance](https://www.gr.ch/DE/institutionen/verwaltung/diem/awn/dokumentenliste_afw/3_1_3_Erfassungshandbuch_StorMe_3.0.pdf#page=5) prioritizes damage, settlements and infrastructure. For example, the Davos map has one StorMe outline in 2017. In a [separate Davos study area](https://tc.copernicus.org/articles/14/737/2020/#section2), researchers recorded 1,522 avalanches that year. To reproduce that count, filter the [Schweizer et al. observation file](https://doi.org/10.16904/envidat.134) (data set 1) for `date_release` beginning with `2017-`. The public CSV lacks coordinates and polygons, so those observations cannot be placed on this map.
+
 See [source credits, licenses and rebuild instructions](scripts/avalanche_history.md) for the four additional datasets. The aerial survey, StorMe and ODbL extracts are distributed separately.
 
 See [how to rebuild Arosa and Laax](scripts/regions.md) for the new terrain, ski, landscape and avalanche extracts.

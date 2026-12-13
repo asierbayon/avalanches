@@ -75,6 +75,33 @@ export function sourceName(a) {
   return sources.get(a.source);
 }
 
+export function coverageNote({ source, period, rows }) {
+  if (source === "all" && period === "all")
+    return "Coverage varies by year. Several footprints can show the same avalanche.";
+  if (period === "undated")
+    return "StorMe lists no reliable date for these footprints.";
+
+  const counts = new Map();
+  for (const a of rows) {
+    const name = sourceName(a);
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  if (counts.size > 1) {
+    const parts = [...counts].map(([name, count]) => name + " (" + count + ")");
+    return parts.join(" · ") + ". Coverage is incomplete. Sources can overlap.";
+  }
+
+  const first = rows[0];
+  if (first.source === "register")
+    return "StorMe only. The register misses many avalanches away from settlements and infrastructure.";
+  if (first.source === "wet")
+    return "Only selected wet-snow avalanches are included.";
+  if (first.source === "reference")
+    return "Only the photo study’s reference outlines are included.";
+  const dates = [...new Set(rows.map((a) => a.when))].reverse();
+  return "Only footprints visible in imagery from " + dates.join(" and ") + " are included.";
+}
+
 export function footprintDetails(a, fmt) {
   const image = dates[a.source] || a.source === "aerial";
   const kind = [sourceName(a), a.when, "#" + a.number].join(" · ");
@@ -117,6 +144,7 @@ export function historyControls(records, clear, select) {
     );
     period.value = current.period;
     period.disabled = current.periods.length === 1;
+    document.getElementById("historyNote").textContent = coverageNote(current);
     // Dates run newest first. Undated records are only selectable by menu.
     const years = current.periods.filter((y) => y !== "all" && y !== "undated");
     const index = years.indexOf(current.period);
@@ -129,7 +157,7 @@ export function historyControls(records, clear, select) {
     const count = current.rows.length;
     const summary =
       count.toLocaleString("en-US") +
-      (count === 1 ? " footprint" : " footprints");
+      (count === 1 ? " mapped footprint" : " mapped footprints");
     event.replaceChildren(
       new Option(summary, ""),
       ...current.rows.map((a) => {

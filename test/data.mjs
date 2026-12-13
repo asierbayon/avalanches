@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { catalogue, filterFootprints, footprintDetails } from "../public/avalanches.js";
+import { catalogue, coverageNote, filterFootprints, footprintDetails } from "../public/avalanches.js";
 
 const read = (name) => readFileSync(new URL("../public/data/" + name, import.meta.url));
 const json = (name) => JSON.parse(read(name));
@@ -74,6 +74,16 @@ const presumed = filtered("register", "2026").filter((a) => a.evidence === "verm
 assert.equal(presumed.length, 18);
 assert.ok(presumed.every((a) => a.when === "Feb 2026"));
 assert.equal(filterFootprints(records, "bogus", "bad").rows, records.all);
+const note = (source, year) => coverageNote(filterFootprints(records, source, year));
+assert.match(note("all", "all"), /varies by year/);
+assert.equal(filtered("all", "2017").length, 1);
+assert.match(note("all", "2017"), /StorMe only/);
+assert.match(note("all", "2018"), /SPOT6 \(739\).*StorMe \(93\)/);
+assert.match(note("register", "2018"), /StorMe only/);
+assert.match(note("2018"), /24 Jan 2018/);
+assert.match(note("all", "2013"), /selected wet-snow/);
+assert.match(note("all", "2020/21"), /reference outlines/);
+assert.match(note("all", "undated"), /no reliable date/);
 
 for (const name of ["surface.webp", "relief.jpg", "roads.png", "labels.json"]) {
   assert.ok(read(name).length);
