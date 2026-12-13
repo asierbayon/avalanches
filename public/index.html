@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Davos Klosters · 3D Ski Atlas</title>
+    <meta
+      name="description"
+      content="Explore the Davos Klosters ski region in 3D with piste profiles, lifts, buildings, woodland and historical avalanche surveys."
+    />
+    <meta name="theme-color" content="#102434" />
+    <link rel="icon" href="mountain.svg" />
+    <link rel="stylesheet" href="atlas.css" />
+    <script defer src="vendor/three.js"></script>
+    <script type="module" src="atlas.js"></script>
+  </head>
+  <body>
+    <canvas
+      id="scene"
+      aria-label="3D ski map of Davos Klosters"
+      tabindex="0"
+    ></canvas>
+    <canvas id="labels" aria-hidden="true"></canvas>
+    <aside id="side" class="panel" aria-label="Explore the map">
+      <header>
+        <img src="mountain.svg" alt="" width="42" height="42" />
+        <div>
+          <h1>Davos Klosters</h1>
+          <p class="sub">3D ski atlas · Graubünden</p>
+        </div>
+        <button
+          id="drawer"
+          class="icon"
+          aria-expanded="true"
+          aria-label="Toggle layers"
+          title="Toggle layers"
+          data-i="layers"
+        ></button>
+      </header>
+      <div id="find">
+        <div class="field">
+          <span data-i="search"></span
+          ><input
+            type="search"
+            id="search"
+            placeholder="Search places, pistes, lifts"
+            autocomplete="off"
+            aria-label="Search places, pistes and lifts"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="results"
+            aria-autocomplete="list"
+          /><kbd>/</kbd
+          ><button
+            id="cancel"
+            hidden
+            class="icon"
+            data-i="close"
+            aria-label="Clear search"
+          ></button>
+        </div>
+        <div id="results" role="listbox" hidden></div>
+      </div>
+      <div id="sections">
+        <div class="section">
+          <div class="heading">Ski area</div>
+          <label class="row"
+            ><span data-i="ski"></span>Downhill pistes<input
+              type="checkbox"
+              role="switch"
+              id="ski"
+              checked
+          /></label>
+          <div class="key">
+            <span><i class="blue"></i>Easy</span
+            ><span><i class="red"></i>Intermediate</span
+            ><span><i class="black"></i>Advanced</span
+            ><span><i class="yellow"></i>Freeride</span>
+          </div>
+          <label class="row"
+            ><span data-i="lift"></span>Lifts &amp; funiculars<input
+              type="checkbox"
+              role="switch"
+              id="lift"
+              checked
+          /></label>
+        </div>
+        <div class="section">
+          <div class="heading">Historical surveys</div>
+          <label class="row"
+            ><span data-i="avalanche"></span>Avalanche footprints<input
+              type="checkbox"
+              role="switch"
+              id="ava"
+              checked
+          /></label>
+          <div class="tab" aria-label="Satellite image date">
+            <button id="old">24 Jan 2018</button
+            ><button id="recent" class="on">16 Jan 2019</button>
+          </div>
+          <select id="event" aria-label="Inspect a mapped avalanche"></select>
+        </div>
+        <div class="section">
+          <div class="heading">Landscape</div>
+          <label class="row"
+            ><span data-i="house"></span>Buildings &amp; roofs<input
+              type="checkbox"
+              role="switch"
+              id="built"
+              checked
+          /></label>
+          <label class="row"
+            ><span data-i="tree"></span>Trees &amp; woodland<input
+              type="checkbox"
+              role="switch"
+              id="wood"
+              checked
+          /></label>
+          <label class="row"
+            ><span data-i="water"></span>Roads, rail &amp; water<input
+              type="checkbox"
+              role="switch"
+              id="roads"
+              checked
+          /></label>
+          <label class="row"
+            ><span data-i="label"></span>Map labels<input
+              type="checkbox"
+              role="switch"
+              id="names"
+              checked
+          /></label>
+        </div>
+      </div>
+    </aside>
+    <div id="tools">
+      <button
+        class="panel"
+        id="north"
+        aria-label="Face north"
+        title="Face north"
+      >
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <text
+            x="26"
+            y="12"
+            text-anchor="middle"
+            fill="currentColor"
+            font-weight="650"
+            font-size="11"
+          >
+            N
+          </text>
+          <path d="M26 15 33 29 26 26 19 29Z" fill="#ff765c" />
+          <path d="M26 41 19 29 26 26 33 29Z" fill="#eff9ff" />
+        </svg>
+      </button>
+      <div class="panel tools">
+        <button
+          id="plus"
+          title="Zoom in"
+          aria-label="Zoom in"
+          data-i="plus"
+        ></button
+        ><button
+          id="minus"
+          title="Zoom out"
+          aria-label="Zoom out"
+          data-i="minus"
+        ></button>
+      </div>
+      <div class="panel tools">
+        <button
+          id="pitch"
+          title="Switch between top and 3D views"
+          aria-label="Switch map view"
+        >
+          2D</button
+        ><button
+          id="reset"
+          title="Restore mountain view"
+          aria-label="Restore mountain view"
+          data-i="home"
+        ></button
+        ><button
+          id="extent"
+          title="Show the full region"
+          aria-label="Show the full region"
+          data-i="extent"
+        ></button>
+      </div>
+      <div class="panel tools">
+        <button
+          id="share"
+          title="Copy view link"
+          aria-label="Copy view link"
+          data-i="link"
+        ></button
+        ><button
+          id="credits"
+          title="Map data and help"
+          aria-label="Map data and help"
+          data-i="help"
+        ></button>
+      </div>
+    </div>
+    <div id="statusBar" class="panel">
+      <span data-i="mouse"></span><span>Drag to orbit</span><i></i
+      ><span>Shift + drag to pan</span><i></i><span>Scroll to zoom</span>
+    </div>
+    <div id="scale">
+      <div id="units"></div>
+      <div id="rule"></div>
+    </div>
+    <div id="legal">
+      <button id="sourcesButton">
+        © swisstopo · SLF · OSM &amp; contributors
+      </button>
+    </div>
+    <div id="pin" hidden></div>
+    <article class="panel" id="inspect" hidden aria-live="polite">
+      <button
+        id="close"
+        class="icon"
+        data-i="close"
+        aria-label="Close details"
+      ></button>
+      <div class="heading" id="kind"></div>
+      <h2 id="title"></h2>
+      <p id="desc"></p>
+      <div id="profile" hidden>
+        <div class="between">
+          <span>Elevation profile</span><span id="drop"></span>
+        </div>
+        <canvas
+          id="chart"
+          role="img"
+          aria-label="Elevation along the mapped segment"
+        ></canvas>
+        <div class="between">
+          <span id="startHeight"></span><span id="endHeight"></span>
+        </div>
+      </div>
+      <button id="focus"><span data-i="focus"></span>Zoom to feature</button>
+    </article>
+    <div id="tip" hidden></div>
+    <div id="toast" class="panel" role="status" hidden></div>
+    <dialog id="copyBox" class="panel">
+      <h2>Link to this view</h2>
+      <p>Anyone with access to this app can open the saved view.</p>
+      <input id="copyURL" aria-label="View link" readonly /><button
+        class="done"
+        onclick="this.parentElement.close()"
+      >
+        Done
+      </button>
+    </dialog>
+    <dialog id="sources" class="panel">
+      <h2>Exploring Davos Klosters</h2>
+      <p>
+        Drag to orbit, right-drag or Shift-drag to pan. Zoom at the pointer with
+        the wheel. On touchscreens, drag to orbit and use two fingers to pan or
+        pinch. Use the arrow keys to pan and + or − to zoom.
+      </p>
+      <p>
+        Use search to find a run, lift or place. Choose an avalanche from either
+        survey to fly to its mapped footprint. Copy a view link to reopen the
+        same camera angle and layers. Zoom into Davos Dorf to see roof forms,
+        individual tree symbols and house numbers. Distances and the scale at
+        the centre of the view are approximate horizontal measurements. Profiles
+        sample terrain along a mapped line, including the ground beneath lifts.
+        Runs may be split across multiple mapped segments.
+      </p>
+      <p>
+        ©
+        <a
+          href="https://www.swisstopo.admin.ch/en/height-model-swissalti3d"
+          target="_blank"
+          >swisstopo</a
+        >
+        · swissALTI3D terrain sampled at 8 m,
+        <a
+          href="https://www.swisstopo.admin.ch/en/landscape-model-swissbuildings3d-3-0-beta"
+          target="_blank"
+          >swissBUILDINGS3D 3.0 Beta</a
+        >
+        (2022 tiles) and Swiss Base Map. Roof and wall meshes are simplified. No
+        façade imagery. The overview uses a coarser terrain grid.
+      </p>
+      <p>
+        Vegetation © FOEN / WSL,
+        <a
+          href="https://data.geo.admin.ch/api/stac/v0.9/collections/ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar"
+          target="_blank"
+          >NFI LiDAR vegetation heights</a
+        >
+        (2020). Tree symbols approximate local canopy peaks above 5 m.
+        Individual trunks and species are unverified.
+      </p>
+      <p>
+        Runs and lifts from
+        <a href="https://www.openskidata.org/" target="_blank">OpenSkiData</a>,
+        ©
+        <a href="https://www.openstreetmap.org/copyright" target="_blank"
+          >OpenStreetMap contributors</a
+        >
+        and Skimap.org. Piste line widths are symbolic. Avalanche polygons © E.
+        Hafner and Y. Bühler, SLF, SPOT6 surveys of
+        <a href="https://doi.org/10.16904/envidat.77" target="_blank">2018</a>
+        and
+        <a href="https://doi.org/10.16904/envidat.235" target="_blank">2019</a>.
+        These embedded extracts are available under
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank"
+          >ODbL</a
+        >.
+      </p>
+      <p>
+        Survey dates indicate image acquisition. The inventory is incomplete.
+        This historical atlas has no live avalanche danger or piste opening
+        information. Check
+        <a href="https://whiterisk.ch/en/conditions" target="_blank"
+          >White Risk</a
+        >
+        for current conditions.
+      </p>
+      <button class="done" id="done">Back to map</button>
+    </dialog>
+    <div id="splash">
+      <div>
+        <img src="mountain.svg" width="66" alt="" />
+        <h1>Davos Klosters</h1>
+        <p id="status" role="status">Loading the mountains…</p>
+        <progress value="0" max="11"></progress
+        ><button id="retry" class="done" hidden>Try again</button>
+      </div>
+    </div>
+  </body>
+</html>
