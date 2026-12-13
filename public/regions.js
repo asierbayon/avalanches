@@ -24,13 +24,14 @@ export const regions = [
   {
     id: "arosa",
     name: "Arosa Lenzerheide",
+    portrait: [10300, 8940, 24800, -1.04, 0.89],
     origin: [2755000, 1190000],
     landmarks: [
       "Arosa", "Lenzerheide/Lai", "Parpaner Rothorn", "Weisshorn", "Hörnli",
       "Piz Scalottas", "Piz Raschil / Stätzerhorn", "Churwalden", "Valbella",
     ],
     views: [
-      ["Arosa Lenzerheide · mountain view", 9850, 9170, 17800, 0.5, 0.91],
+      ["Arosa Lenzerheide · mountain view", 9550, 9220, 21100, 0.44, 0.85],
       ["Arosa · Obersee", 15940, 6360, 2020, 1.14, 0.78],
       ["Lenzerheide · village", 6976, 12659, 2200, 0.12, 0.83],
       ["Weisshorn · Arosa", 14200, 6160, 6100, 1.15, 0.8],
@@ -43,13 +44,15 @@ export const regions = [
   {
     id: "laax",
     name: "Laax Flims Falera",
+    portrait: [9000, 11830, 28700, 0.68, 0.97],
     origin: [2728000, 1201000],
+    stations: ["Crap Sogn Gion"],
     landmarks: [
-      "Laax GR", "Flims Dorf", "Falera", "Crap Sogn Gion", "Crap Masegn",
-      "Bündner Vorab", "La Siala", "Flims Waldhaus", "Caumasee",
+      "Laax GR", "Flims Dorf", "Falera", "Crap Masegn",
+      "Bündner Vorab", "La Siala", "Flims Waldhaus", "Lag la Cauma",
     ],
     views: [
-      ["Laax Flims Falera · mountain view", 8330, 11220, 16500, -0.52, 0.93],
+      ["Laax Flims Falera · mountain view", 7700, 11280, 20200, -0.38, 0.88],
       ["Laax · village", 10757, 15618, 2000, 0.18, 0.8],
       ["Laax · Murschetg", 11210, 13950, 1950, 0.93, 0.83],
       ["Flims Dorf · Arena Express", 12600, 12290, 2450, 0.6, 0.81],

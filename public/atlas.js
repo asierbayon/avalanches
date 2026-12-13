@@ -500,7 +500,12 @@ void main(){
     ["Full region · 20 × 20 km", 10000, 10000, 28200, 0, 1.33],
     ...destinations,
   ];
-  let [, x, z, dist, yaw, tilt] = home,
+  function preset(i) {
+    if (i === 0 && region.portrait && innerWidth < innerHeight)
+      return [home[0], ...region.portrait];
+    return presets[i];
+  }
+  let [, x, z, dist, yaw, tilt] = preset(0),
     chosen = null,
     scale = 1,
     w = 0,
@@ -690,7 +695,12 @@ void main(){
         if (e.a && near(e) && ink.isPointInPath(e.path, u, v)) return e;
   }
   function rank(p) {
-    return region.landmarks.includes(p[2]) && p[3] !== "transportation_name"
+    // A lift line and its station can share a name with a village or summit.
+    // Keep the original Davos ordering for saved label indices.
+    const landmark = region.landmarks.includes(p[2]) &&
+      (region.id === "davos" || p[4] === "village" ||
+        p[3] === "mountain_peak" || p[3] === "water_name");
+    return landmark || (p[3] === "poi" && region.stations?.includes(p[2]))
       ? 0
       : p[4] === "village"
         ? 1
@@ -1009,7 +1019,7 @@ void main(){
     requestAnimationFrame(frame);
   }
   function go(i) {
-    const [n, u, v, d, a, t] = presets[i];
+    const [, u, v, d, a, t] = preset(i);
     fly(
       u,
       v,
