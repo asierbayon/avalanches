@@ -1,11 +1,11 @@
 """Clip historical avalanche outlines to the atlas. See scripts/avalanche_history.md."""
 
 import json
-from region import region
 
 import shapefile
 import shapely
 from pyproj import Transformer
+from region import region
 from shapely.geometry import box, shape
 
 source, target, extent = region()

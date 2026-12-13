@@ -10,10 +10,15 @@ ORIGINS = {
 }
 
 
-def region():
+def region(*, expansion=False):
     parser = argparse.ArgumentParser()
     parser.add_argument("source", type=Path)
-    parser.add_argument("--region", choices=ORIGINS, default="davos")
+    parser.add_argument(
+        "--region",
+        choices=["arosa", "laax"] if expansion else ORIGINS,
+        default="davos",
+        required=expansion,
+    )
     args = parser.parse_args()
     west, north = ORIGINS[args.region]
     target = Path(__file__).resolve().parents[1] / "public/data"

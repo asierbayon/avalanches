@@ -1,12 +1,12 @@
 """Build the local terrain mask from EnviDat 316's extracted 10yFor directory."""
 
 import gzip
-from region import region
 
 import fiona
 import numpy as np
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
+from region import region
 
 source, target, bounds = region()
 # Both source shapefiles use Swiss LV95. The simulation outlines lack a .prj.
