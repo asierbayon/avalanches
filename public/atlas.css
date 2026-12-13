@@ -467,28 +467,39 @@ option {
   box-shadow: 0 1px white;
 }
 #statusBar {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 0.63rem 1rem;
   position: absolute;
   bottom: 17px;
-  left: 50%;
+  left: max(50%, 460px);
   transform: translateX(-50%);
-  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 15px;
   font-size: 0.8rem;
   color: #deebf1;
   white-space: nowrap;
-  pointer-events: none;
 }
-#statusBar i {
-  width: 1px;
-  height: 14px;
-  background: #ffffff40;
+#statusBar button {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 11px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+#statusBar button[aria-pressed="true"] {
+  background: var(--mint);
+  color: #102434;
 }
 #statusBar svg {
-  color: var(--mint);
-  width: 16px;
+  width: 18px;
+  height: 18px;
+}
+.shortcut {
+  margin: 0 10px 0 4px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
 }
 #legal {
   position: absolute;
@@ -504,7 +515,7 @@ option {
 }
 #inspect {
   position: absolute;
-  bottom: 74px;
+  bottom: 80px;
   left: calc(50% + 90px);
   transform: translateX(-50%);
   padding: 1.1rem 1.2rem;
@@ -657,8 +668,8 @@ progress {
     margin: 0.18rem 0 0.37rem 1.9rem;
   }
 }
-@media (max-width: 1010px) {
-  #statusBar {
+@media (max-width: 1160px), (pointer: coarse) {
+  .shortcut {
     display: none;
   }
 }
@@ -716,10 +727,17 @@ progress {
     max-width: calc(100vw - 130px);
     font-size: 0.75rem;
   }
+  #statusBar {
+    left: 50%;
+    bottom: 50px;
+  }
+  #statusBar button {
+    min-height: 44px;
+  }
   #inspect {
     left: 50%;
-    bottom: 59px;
-    max-height: calc(100dvh - 205px);
+    bottom: 114px;
+    max-height: calc(100dvh - 266px);
     overflow: auto;
   }
   #toast {

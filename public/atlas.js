@@ -2,6 +2,7 @@ import { dataPath, regionFor, regionLink, regions } from "./regions.js";
 import { catalogue, footprintDetails, historyControls, sourceName } from "./avalanches.js";
 import { icons } from "./icons.js";
 import { profile, searchBox } from "./explorer.js";
+import { bindGestures } from "./navigation.js";
 icons();
 
 const $ = (id) => document.getElementById(id);
@@ -654,8 +655,11 @@ void main(){
       }
     }
   }
-  function pick(X, Y) {
+  function aim(X, Y) {
     ray.setFromCamera(new T.Vector2((2 * X) / w - 1, 1 - (2 * Y) / h), camera);
+  }
+  function pick(X, Y) {
+    aim(X, Y);
     const o = ray.ray.origin,
       d = ray.ray.direction;
     if (d.y >= 0) return;
@@ -914,8 +918,7 @@ void main(){
     pin.style.left = ((project.x + 1) * w) / 2 + "px";
     pin.style.top = ((1 - project.y) * h) / 2 + "px";
   }
-  function draw() {
-    pending = false;
+  function updateCamera() {
     tilt = lim(tilt, 0.32, 1.567);
     dist = lim(dist, 140, 91000);
     x = lim(x, 0, 20000);
@@ -942,6 +945,10 @@ void main(){
       h,
     );
     camera.updateMatrixWorld();
+  }
+  function draw() {
+    pending = false;
+    updateCamera();
     uni.haze.value = dist;
     uni.road.value = +yes("roads");
     uni.wood.value = +yes("wood");
@@ -1262,15 +1269,9 @@ void main(){
   };
   $("north").onclick = () => fly(x, z, dist, 0);
   $("pitch").onclick = () => fly(x, z, dist, yaw, tilt > 1.54 ? 0.7 : 1.567);
-  function zoom(f, p = null) {
-    const n = lim(dist * f, 140, 91000),
-      k = 1 - n / dist;
-    if (p) {
-      x += (p[0] - x) * k;
-      z += (p[1] - z) * k;
-    }
-    dist = n;
+  function zoom(f) {
     flying++;
+    dist = lim(dist * f, 140, 91000);
     request();
   }
   $("plus").onclick = () => zoom(0.65);
@@ -1280,23 +1281,49 @@ void main(){
     x -= (dx * Math.cos(yaw) + t * Math.sin(yaw)) / scale;
     z -= (-dx * Math.sin(yaw) + t * Math.cos(yaw)) / scale;
   }
-  const inputs = new Map();
-  let moved = false,
-    origin;
-  view.onpointerdown = (e) => {
+  function begin(u, v) {
     flying++;
-    view.setPointerCapture(e.pointerId);
-    inputs.set(e.pointerId, [e.clientX, e.clientY]);
-    origin = [e.clientX, e.clientY];
-    moved = inputs.size > 1;
     $("tip").hidden = true;
-  };
-  view.onpointermove = (e) => {
-    const prev = inputs.get(e.pointerId),
-      u = e.clientX,
-      v = e.clientY;
-    if (!prev) {
-      if (e.pointerType !== "mouse") return;
+    updateCamera();
+    const point = pick(u, v);
+    return { x, z, dist, yaw, tilt, u, v, point };
+  }
+  function move(start, u, v, factor, angle) {
+    dist = lim(start.dist * factor, 140, 91000);
+    yaw = start.yaw + angle;
+    x = start.x;
+    z = start.z;
+    if (start.point) {
+      // Intersect the new pointer ray with the grabbed point's horizontal
+      // plane. Re-estimate eye height as the camera follows the slope.
+      const [px, pz] = start.point, y = height(px, pz);
+      for (let i = 0; i < 4; i++) {
+        updateCamera();
+        aim(u, v);
+        const { origin, direction } = ray.ray;
+        const t = (y - origin.y) / direction.y;
+        if (direction.y > -0.12 || t <= 0 || t > dist * 3) {
+          if (!i) pan(u - start.u, v - start.v);
+          break;
+        }
+        const dx = px - origin.x - direction.x * t,
+          dz = pz - origin.z - direction.z * t;
+        x += dx;
+        z += dz;
+        if (Math.hypot(dx, dz) < dist * 0.0002) break;
+      }
+    } else pan(u - start.u, v - start.v);
+    request();
+  }
+  bindGestures(view, {
+    begin,
+    move,
+    orbit(start, dx, dy) {
+      yaw = start.yaw - dx * 0.006;
+      tilt = lim(start.tilt + dy * 0.005, 0.32, 1.567);
+      request();
+    },
+    hover(u, v) {
       const at = pick(u, v),
         a = at && feature(...at),
         tip = $("tip");
@@ -1308,32 +1335,9 @@ void main(){
         tip.style.left = lim(u + 14, 5, w - tip.offsetWidth - 8) + "px";
         tip.style.top = Math.max(v - 38, 6) + "px";
       }
-      return;
-    }
-    const dx = u - prev[0],
-      dy = v - prev[1];
-    if (Math.hypot(u - origin[0], v - origin[1]) > 3) moved = true;
-    if (inputs.size === 2) {
-      const p = Array.from(inputs.values()).find((t) => t !== prev);
-      zoom(
-        Math.hypot(p[0] - prev[0], p[1] - prev[1]) /
-          Math.max(1, Math.hypot(u - p[0], v - p[1])),
-        pick((p[0] + u) / 2, (p[1] + v) / 2),
-      );
-      pan(dx / 2, dy / 2);
-    } else if (e.shiftKey || e.buttons === 2 || e.buttons === 4) pan(dx, dy);
-    else if (moved) {
-      yaw -= dx * 0.006;
-      tilt += dy * 0.005;
-    }
-    inputs.set(e.pointerId, [u, v]);
-    request();
-  };
-  view.onpointerup = (e) => {
-    if (!inputs.has(e.pointerId)) return;
-    inputs.delete(e.pointerId);
-    if (!moved && e.button === 0) {
-      const a = pick(e.clientX, e.clientY);
+    },
+    tap(u, v) {
+      const a = pick(u, v);
       if (a) {
         const over = feature(...a, true);
         const building =
@@ -1346,23 +1350,26 @@ void main(){
           show({ house: true, x: p.x, z: p.z, w: 0, h: 0, roof });
         } else show(over || { x: a[0], z: a[1], w: 0, h: 0 });
       } else clear();
-    }
-  };
-  view.onpointercancel = (e) => inputs.delete(e.pointerId);
+    },
+  });
   view.onpointerleave = () => ($("tip").hidden = true);
-  view.oncontextmenu = (e) => e.preventDefault();
   view.addEventListener(
     "wheel",
     (e) => {
       e.preventDefault();
-      $("tip").hidden = true;
-      zoom(
-        Math.exp(lim(e.deltaY * (e.deltaMode ? 0.04 : 0.002), -0.42, 0.42)),
-        pick(e.clientX, e.clientY),
-      );
+      const u = e.clientX, v = e.clientY;
+      const speed = e.deltaMode ? 0.04 : e.ctrlKey ? 0.01 : 0.002;
+      move(begin(u, v), u, v, Math.exp(lim(e.deltaY * speed, -0.42, 0.42)), 0);
     },
     { passive: false },
   );
+  for (const mode of ["pan", "orbit"]) {
+    $(mode).onclick = () => {
+      view.dataset.drag = mode;
+      $("pan").setAttribute("aria-pressed", mode === "pan");
+      $("orbit").setAttribute("aria-pressed", mode === "orbit");
+    };
+  }
   window.addEventListener("keydown", (e) => {
     if (
       document.querySelector("dialog[open]") ||
@@ -1377,10 +1384,12 @@ void main(){
     if (e.key.startsWith("Arrow")) {
       e.preventDefault();
       flying++;
-      pan(
-        e.key === "ArrowLeft" ? 70 : e.key === "ArrowRight" ? -70 : 0,
-        e.key === "ArrowUp" ? 70 : e.key === "ArrowDown" ? -70 : 0,
-      );
+      const dx = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0,
+        dy = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
+      if (e.shiftKey) {
+        yaw -= dx * Math.PI / 18;
+        tilt += dy * Math.PI / 36;
+      } else pan(dx * 70, dy * 70);
       request();
     }
   });

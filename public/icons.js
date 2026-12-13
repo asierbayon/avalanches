@@ -17,7 +17,8 @@ const glyphs = {
   link: "M10 14a4.5 4.5 0 0 0 6.3 0l4-4a4.5 4.5 0 0 0-6.3-6.4l-2.3 2.3M14 10a4.5 4.5 0 0 0-6.3 0l-4 4A4.5 4.5 0 0 0 10 20.4l2.3-2.3",
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 16v-5m0-3v-.1",
   focus: "M3 12h4m10 0h4m-9-9v4m0 10v4M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0",
-  mouse: "M5 10a7 7 0 1 1 14 0v4a7 7 0 1 1-14 0zM12 7v3",
+  pan: "M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3",
+  orbit: "M8 12a4 4 0 1 1 8 0 4 4 0 1 1-8 0M5 9C-2 18 10 22 19 15S18 1 7 8m1-4L7 8l4 1",
 };
 export function icons(root = document) {
   for (const node of root.querySelectorAll("[data-i]")) {

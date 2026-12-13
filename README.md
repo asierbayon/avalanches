@@ -12,6 +12,8 @@ Choose a region from the map header or press / to search for a region, village, 
 
 Counts include neighbouring ski areas in each square. A route can have several mapped segments or polygons. Purple marks pistes with no recorded grade. Try **Urdenbahn** in Arosa Lenzerheide or **Falera - Curnius** in Laax Flims Falera.
 
+Drag with one finger or the mouse to pan. Choose **Orbit** and drag sideways to rotate or vertically to tilt. Switch back to **Pan** to move around. Pinch to zoom, twist two fingers to rotate, or tap the compass to face north. With a mouse, scroll to zoom at the pointer and Shift-drag or right-drag to orbit. Arrow keys pan, Shift + arrows rotate and tilt, and + or − zoom.
+
 Click a feature or choose a footprint from the map controls. Use the link icon to copy a URL with the current region, camera, layers and selection. The URL does not grant new access. The historical surveys cannot establish current avalanche danger or whether a piste is open.
 
 Turn on **Avalanche terrain** under **Avalanches** to see potential release areas in pink and simulated paths and runout in turquoise. Click bare terrain to inspect the model at that point. The layer loads locally on first use and stays independent of the historical footprints and the woodland switch. The dashed line on the Laax map marks the model boundary. Parts of the northern map lie outside Graubünden. The model provides no live forecast. Unshaded terrain can still be hazardous.
@@ -44,11 +46,12 @@ See [how to rebuild Arosa and Laax](scripts/regions.md) for the new terrain, ski
 - `regions.js` defines origins, asset paths, camera presets and regional view links.
 
 - `atlas.js` loads assets and controls terrain rendering, map navigation, selection and view links.
+- `navigation.js` handles pointer gestures and transitions between one and two fingers.
 - `avalanches.js` indexes footprints and handles source and year filtering and inspection details.
 - `explorer.js` implements search and terrain profiles. Profiles sample the height model along the mapped line. Segments can cover only part of a route.
 - `index.html`, `atlas.css` and `icons.js` define the interface.
 - `data/` contains Swiss LV95 extracts. Davos files are at the top level and the other maps use `arosa/` and `laax/`. Coordinates are metres east and south from the northwest corner listed above. The binary assets are gzip streams. Serve as binary without manually applying a Content-Encoding header. If your host applies transfer compression automatically, it should leave the original bytes intact after browser decompression.
-- `npm test` checks JavaScript syntax and the bundled map data. For browser checks, search for Jatzpiste, confirm its profile, toggle woodland, copy and reopen the link, inspect a survey and a StorMe entry and fly to Davos Dorf.
+- `npm test` checks JavaScript syntax, navigation gestures and the bundled map data. For browser checks, search for Jatzpiste, confirm its profile, toggle woodland, copy and reopen the link, inspect a survey and a StorMe entry and fly to Davos Dorf.
 
 ## Avalanche terrain data
 
