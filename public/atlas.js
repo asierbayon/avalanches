@@ -1,3 +1,4 @@
+import { winterForestMaterial } from "./winter-forest.js";
 import { winterShader, winterTextures } from "./winter-terrain.js";
 import { dataPath, regionFor, regionLink, regions } from "./regions.js";
 import { catalogue, footprintDetails, historyControls, sourceName } from "./avalanches.js";
@@ -394,33 +395,7 @@ gl_FragColor=vec4(c*(.87+.37*L)+max(n.y,0.)*.105,1.);}`,
     }
   }
   houses();
-  const treeMat = new T.ShaderMaterial({
-    side: T.DoubleSide,
-    vertexShader: `
-attribute vec4 trunk;varying vec2 uvv;varying float seed;
-void main(){
- vec4 p=modelViewMatrix*vec4(trunk.xyz,1.);
- seed=fract(trunk.x*.3125+trunk.z*.0793);
- uvv=position.xy;
- p.x+=position.x*trunk.w*(.145+.075*seed);
- p.y+=position.y*trunk.w*(.92+.06*seed);
- p.z+=position.y*trunk.w*.39;
- gl_Position=projectionMatrix*p;
-}`,
-    fragmentShader: `
-varying vec2 uvv;varying float seed;
-void main(){
- float y=uvv.y;float x=uvv.x;
- float tier=fract(y*7.+seed*.4);
- float edge=(1.-y)*(.77+.27*(1.-tier))+.045+.044*sin(127.*y+seed*100.);
- if(abs(x)>edge||y<.065&&abs(x)>.065)discard;
- float l=.22+.31*seed+.22*y-.16*x+.11*tier;
- vec3 leaf=mix(vec3(.025,.085,.095),vec3(.31,.47,.44),l);
- leaf+=vec3(.17,.18,.21)*smoothstep(.6,1.,tier)*(.85-x*.5);
- if(y<.065)leaf=vec3(.22,.18,.13);
- gl_FragColor=vec4(leaf,1.);
-}`,
-  });
+  const treeMat = winterForestMaterial(T);
   function forest() {
     const a = new Uint16Array(trees);
     const tile = (i) =>
