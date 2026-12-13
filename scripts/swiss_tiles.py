@@ -2,6 +2,7 @@
 
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from pathlib import Path
 
 import numpy as np
@@ -81,21 +82,28 @@ def inputs():
 
 def canopy():
     layer = "landesforstinventar-vegetationshoehenmodell_lidar"
-    url = (
-        f"https://data.geo.admin.ch/ch.bafu.{layer}/{layer}_2020/{layer}_2020_2056.tif"
-    )
+    # The national rasters only contain returns for that year's flight areas.
+    years = (2017, 2018) if target.name == "walensee" else (2020,)
     with (
         rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="3"),
-        rasterio.open(url) as raster,
+        ExitStack() as stack,
     ):
+        rasters = []
+        for year in years:
+            url = f"https://data.geo.admin.ch/ch.bafu.{layer}/{layer}_{year}/{layer}_{year}_2056.tif"
+            rasters.append(stack.enter_context(rasterio.open(url)))
         for i in range(10):
             path = directory / f"forest{i}.npy"
             if path.exists():
                 continue
             top = north - 2000 * i
-            window = from_bounds(west, top - 2000, east, top, raster.transform)
-            heights = raster.read(1, out_shape=(2000, 20000), window=window)
-            np.save(path, np.clip(np.rint(heights), 0, 255).astype("uint8"))
+            heights = np.zeros((2000, 20000), dtype="uint8")
+            for raster in rasters:
+                window = from_bounds(west, top - 2000, east, top, raster.transform)
+                samples = raster.read(1, out_shape=heights.shape, window=window)
+                # Prefer newer coverage and retain older samples in no-data gaps.
+                np.copyto(heights, np.rint(samples).clip(0, 255).astype("uint8"), where=samples >= 0)
+            np.save(path, heights)
 
 
 with ThreadPoolExecutor(8) as pool:

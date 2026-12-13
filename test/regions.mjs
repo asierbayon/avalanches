@@ -8,7 +8,14 @@ const legacy = new URL("https://atlas.test/map/?lang=en#camera=1,2,3,4,5&item=r1
 assert.equal(regionFor(legacy).id, "davos");
 assert.equal(regionFor(new URL("?region=invalid", legacy)).id, "davos");
 assert.equal(dataPath(regionFor(legacy)), "data/");
-assert.deepEqual(regions.map((r) => r.id), ["davos", "arosa", "laax"]);
+assert.deepEqual(regions.map((r) => r.id), ["davos", "arosa", "laax", "flumserberg"]);
+
+const walensee = {
+  data: "walensee",
+  origin: [2731000, 1232000],
+  counts: [258, 67, 1345],
+  dates: ["1999-02-27"],
+};
 
 const expected = {
   arosa: {
@@ -28,6 +35,13 @@ const expected = {
     run: "Flims Oberdorf",
     counts: [290, 54, 1278],
     dates: ["1999-03-01"],
+  },
+  flumserberg: {
+    ...walensee,
+    villages: ["Flumserberg Tannenheim", "Unterterzen"],
+    summit: "Leist",
+    lift: "BergJet (Tannenboden - Maschgenkamm)",
+    run: "Chrüzpiste",
   },
 };
 
@@ -64,7 +78,17 @@ for (const region of regions) {
 
   const runs = json("runs"), lifts = json("lifts");
   assert.ok(runs.some((r) => r.n === checks.run && !r.a));
-  assert.ok(lifts.some((r) => r.n === checks.lift));
+  const lift = lifts.find((r) => r.n === checks.lift);
+  assert.ok(lift, checks.lift);
+  if (checks.data === "walensee") {
+    assert.equal(dataPath(region), "data/walensee/");
+    assert.equal(region.terrain, "none");
+    assert.equal(region.canton, "St. Gallen");
+    const midX = (lift.p[0] + lift.p.at(-2)) / 2;
+    const midZ = (lift.p[1] + lift.p.at(-1)) / 2;
+    for (const [u, v] of [region.views[0].slice(1), region.portrait])
+      assert.ok(Math.hypot(u - midX, v - midZ) < 1500, region.name);
+  }
   for (const { p, a, d, l } of [...runs, ...lifts]) {
     assert.ok(d && l > 0);
     assert.ok(p.length >= (a ? 6 : 4) && p.length % 2 === 0 && p.every(inBounds));
@@ -84,16 +108,21 @@ for (const region of regions) {
     assert.doesNotMatch(JSON.stringify(footprintDetails(a, String)), /NaN|undefined|Invalid Date/);
   }
 
-  assert.equal(!!region.partialTerrain, region.id === "laax");
-  if (region.partialTerrain) {
+  if (region.terrain === "partial") {
     const ring = json("outside");
     assert.ok(ring.length > 6 && ring.length % 2 === 0 && ring.every(inBounds));
     assert.deepEqual(ring.slice(0, 2), ring.slice(-2));
   }
-  const terrain = unpack("avalanche-terrain");
-  assert.equal(terrain.length, 4000 * 4000 * 2);
-  const cells = new Uint16Array(terrain.buffer, terrain.byteOffset, terrain.length / 2);
-  assert.ok(cells.includes(0x00ff) && cells.includes(0xff00), "Both terrain classes");
+  if (checks.data === "walensee") {
+    assert.deepEqual([archive.register.length, archive[2018].length, archive[2019].length,
+      archive.aerial.length], [848, 294, 172, 31]);
+  } else {
+    assert.equal(region.terrain, region.id === "laax" ? "partial" : "full");
+    const terrain = unpack("avalanche-terrain");
+    assert.equal(terrain.length, 4000 * 4000 * 2);
+    const cells = new Uint16Array(terrain.buffer, terrain.byteOffset, terrain.length / 2);
+    assert.ok(cells.includes(0x00ff) && cells.includes(0xff00), "Both terrain classes");
+  }
   const buildings = unpack("buildings");
   let offset = 0;
   while (offset < buildings.length) {
@@ -102,7 +131,8 @@ for (const region of regions) {
     offset += 6 + count * 6;
   }
   assert.equal(offset, buildings.length);
-  assert.ok(buildings.length && unpack("trees").length % 6 === 0);
+  const trees = unpack("trees");
+  assert.ok(buildings.length && trees.length && trees.length % 6 === 0);
   assert.ok(JSON.parse(unpack("ways")).length);
   for (const name of ["surface.webp", "relief.jpg", "roads.png"]) assert.ok(read(name).length);
 }

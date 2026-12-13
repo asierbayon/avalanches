@@ -7,6 +7,7 @@ ORIGINS = {
     "davos": (2772000, 1197000),
     "arosa": (2755000, 1190000),
     "laax": (2728000, 1201000),
+    "walensee": (2731000, 1232000),
 }
 
 
@@ -15,7 +16,7 @@ def region(*, expansion=False):
     parser.add_argument("source", type=Path)
     parser.add_argument(
         "--region",
-        choices=["arosa", "laax"] if expansion else ORIGINS,
+        choices=["arosa", "laax", "walensee"] if expansion else ORIGINS,
         default="davos",
         required=expansion,
     )

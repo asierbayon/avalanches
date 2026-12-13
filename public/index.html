@@ -9,7 +9,7 @@
     <title>Davos Klosters · 3D Ski Atlas</title>
     <meta
       name="description"
-      content="Explore Davos Klosters, Arosa Lenzerheide and Laax Flims Falera in 3D with piste profiles, lifts, woodland, modelled avalanche terrain and historical surveys."
+      content="Explore Davos Klosters, Arosa Lenzerheide, Laax Flims Falera and Flumserberg in 3D with piste profiles, lifts and historical avalanche outlines."
     />
     <meta name="theme-color" content="#102434" />
     <link rel="icon" href="mountain.svg" />
@@ -29,7 +29,7 @@
         <img src="mountain.svg" alt="" width="42" height="42" />
         <div>
           <h1><select id="region" aria-label="Ski region" autocomplete="off"></select></h1>
-          <p class="sub">3D ski atlas · Graubünden</p>
+          <p class="sub">3D ski atlas · <span id="canton"></span></p>
         </div>
         <button
           id="drawer"
@@ -91,6 +91,9 @@
         </div>
         <div class="section" id="avalanches">
           <div class="heading">Avalanches</div>
+          <p id="noModel" hidden>
+            Footprints cover the full Walensee map. The Graubünden avalanche model does not cover this area.
+          </p>
           <label class="row"
             ><span data-i="terrain"></span>Avalanche terrain<input
               type="checkbox"
@@ -243,7 +246,7 @@
     </div>
     <div id="legal">
       <button id="sourcesButton">
-        © swisstopo · SLF · OSM &amp; contributors
+        <span>© swisstopo · SLF · <span id="cantonalCredit" hidden>SG · GL · </span>OSM &amp; contributors</span>
       </button>
     </div>
     <div id="pin" hidden></div>
@@ -347,7 +350,7 @@
           target="_blank"
           >swissBUILDINGS3D 3.0 Beta</a
         >
-        (2022 tiles) and Swiss Base Map. Roof and wall meshes are simplified. No
+        and Swiss Base Map. Roof and wall meshes are simplified. No
         façade imagery. The overview uses a coarser terrain grid.
       </p>
       <p>
@@ -357,7 +360,7 @@
           target="_blank"
           >NFI LiDAR vegetation heights</a
         >
-        (2020). Tree symbols approximate local canopy peaks above 5 m.
+        (2017–2018 around Walensee, 2020 in Graubünden). Tree symbols approximate local canopy peaks above 5 m.
         Individual trunks and species are unverified.
       </p>
       <p>
@@ -391,10 +394,10 @@
       </p>
       <p>
         Quelle: <a href="https://geodienste.ch/services/naturereigniskataster" target="_blank">Naturereigniskataster (StorMe)</a>,
-        Kanton Graubünden, 12.12.2026. The Laax map also includes
+        Kanton Graubünden, 12.12.2026. The Laax and Walensee maps include data from ©
         <a href="https://geodienste.ch/pdfs/GL/naturereigniskataster/data/ktgl-ogd-geo-20180601.pdf" target="_blank">Kanton Glarus</a>
         and <a href="https://www.sg.ch/bauen/geoinformation/datenbezug/agb.html" target="_blank">Kanton St. Gallen</a>,
-        13.12.2026.
+        13.12.2026. For information only. No legal effect.
         <a href="https://geo.gr.ch/fileadmin/user_upload/Geodaten/Nutzungsbedingungen/Nutzungsbestimmungen.pdf" target="_blank">Cantonal terms</a> apply.
         <span lang="de">Hinsichtlich der inhaltlichen Richtigkeit, Genauigkeit,
         Aktualität und Vollständigkeit der veröffentlichten Informationen wird

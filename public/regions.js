@@ -1,8 +1,17 @@
+// Resorts on the same square share a download, but keep their own home views.
+const walensee = {
+  data: "walensee",
+  origin: [2731000, 1232000],
+  canton: "St. Gallen",
+  terrain: "none",
+};
+
 // The first view is also the home button destination. Positions are metres
 // east and south from each square's northwest LV95 corner.
 export const regions = [
   {
     id: "davos",
+    terrain: "full",
     name: "Davos Klosters",
     origin: [2772000, 1197000],
     landmarks: [
@@ -23,6 +32,7 @@ export const regions = [
   },
   {
     id: "arosa",
+    terrain: "full",
     name: "Arosa Lenzerheide",
     portrait: [10300, 8940, 24800, -1.04, 0.89],
     origin: [2755000, 1190000],
@@ -43,7 +53,7 @@ export const regions = [
   },
   {
     id: "laax",
-    partialTerrain: true,
+    terrain: "partial",
     name: "Laax Flims Falera",
     portrait: [9000, 11830, 28700, 0.68, 0.97],
     origin: [2728000, 1201000],
@@ -64,6 +74,26 @@ export const regions = [
       ["La Siala · Nagens", 7720, 8410, 5700, 0.51, 0.87],
     ],
   },
+  {
+    ...walensee,
+    id: "flumserberg",
+    name: "Flumserberg",
+    portrait: [7760, 15940, 15600, 2.19, 0.94],
+    stations: ["Flumserberg Tannenboden", "Prodalp", "Panüöl"],
+    landmarks: [
+      "Flumserberg Tannenheim", "Unterterzen", "Oberterzen", "Flums",
+      "Leist", "Maschgenkamm", "Prodkamm", "Walensee",
+    ],
+    views: [
+      ["Flumserberg · mountain view", 8100, 15850, 9400, 2.68, 0.87],
+      ["Tannenboden · BergJet", 8850, 14690, 2250, 2.61, 0.8],
+      ["Tannenheim · Prodalp", 10040, 15480, 3900, 2.54, 0.84],
+      ["Prodkamm", 8660, 16350, 3700, 2.1, 0.89],
+      ["Maschgenkamm · Panüöl", 6990, 17570, 3650, -0.3, 0.86],
+      ["Leist · Seeben", 6020, 17010, 3950, 2.52, 0.85],
+      ["Unterterzen · SeeJet", 7820, 13490, 5400, -2.44, 0.81],
+    ],
+  },
 ];
 
 export function regionFor(url) {
@@ -80,5 +110,5 @@ export function regionLink(url, region) {
 }
 
 export function dataPath(region) {
-  return region === regions[0] ? "data/" : `data/${region.id}/`;
+  return region === regions[0] ? "data/" : `data/${region.data ?? region.id}/`;
 }

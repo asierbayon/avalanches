@@ -11,7 +11,7 @@ The 559 Davos StorMe polygons represent 519 register entries. An entry may descr
 
 ## Rebuild
 
-These commands rebuild Davos Klosters. See [regional rebuild instructions](regions.md) for Arosa and Laax, including additional dates and cantonal credits.
+These commands rebuild Davos Klosters. See [regional rebuild instructions](regions.md) for Arosa, Laax and Walensee, including additional dates and cantonal credits.
 
 In a scratch directory outside the project, extract the following from the linked datasets.
 

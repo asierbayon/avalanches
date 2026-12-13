@@ -34,6 +34,12 @@ async function boot() {
   document.title = region.name + " · 3D Ski Atlas";
   view.setAttribute("aria-label", "3D ski map of " + region.name);
   $("loadingRegion").textContent = $("regionName").textContent = region.name;
+  $("canton").textContent = region.canton ?? "Graubünden";
+  $("cantonalCredit").hidden = region.data !== "walensee" && region.id !== "laax";
+  const hasModel = region.terrain !== "none";
+  $("terrain").disabled = !hasModel;
+  $("terrain").closest("label").hidden = !hasModel;
+  $("noModel").hidden = hasModel;
 
   const renderer = new T.WebGLRenderer({
     canvas: view,
@@ -1064,7 +1070,7 @@ void main(){
   }
   const terrainSize = 4000;
   let outsideModel;
-  if (region.partialTerrain)
+  if (region.terrain === "partial")
     $("terrainNote").textContent =
       "The dashed line marks the edge of the Graubünden model. " +
       "10-year scenario with forest cover. No live forecast. " +
@@ -1072,7 +1078,7 @@ void main(){
   async function loadTerrain() {
     const [buffer, boundary] = await Promise.all([
       loadAsset("avalanche-terrain.bin", "binary"),
-      region.partialTerrain ? loadAsset("outside.json") : null,
+      region.terrain === "partial" ? loadAsset("outside.json") : null,
     ]);
     if (boundary) {
       const polygon = { p: boundary, a: true };
@@ -1099,6 +1105,11 @@ void main(){
   }
   let terrainLoading = false;
   async function syncTerrain() {
+    if (!hasModel) {
+      // A shared link can explicitly request the model on an unsupported map.
+      $("terrain").checked = false;
+      return;
+    }
     const status = $("terrainStatus");
     if (yes("terrain") && !uni.avalancheMap.value && !terrainLoading) {
       terrainLoading = true;
@@ -1126,6 +1137,7 @@ void main(){
   }
   function pointDescription({ x, z }) {
     const coords = "E " + fmt(region.origin[0] + x) + "   N " + fmt(region.origin[1] - z);
+    if (!hasModel) return coords + "\nOutside model coverage · Safety unknown";
     if (!uni.showTerrain.value) return coords;
     if (outsideModel && ink.isPointInPath(outsideModel, x, z))
       return coords + "\nOutside model coverage · Safety unknown";
