@@ -3,7 +3,7 @@ const walensee = {
   data: "walensee",
   origin: [2731000, 1232000],
   canton: "St. Gallen",
-  terrain: "none",
+  terrain: "autoates",
 };
 
 // The first view is also the home button destination. Positions are metres

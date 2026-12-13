@@ -2,6 +2,7 @@ import { addWinterBuildings } from "./winter-buildings.js";
 import { treeShadows, winterForestMaterial } from "./winter-forest.js";
 import { lakePattern, winterShader, winterSky, winterTextures } from "./winter-terrain.js";
 import { dataPath, regionFor, regionLink, regions } from "./regions.js";
+import { terrainGrids, terrainZone } from "./terrain.js";
 import { catalogue, footprintDetails, historyControls, sourceName } from "./avalanches.js";
 import { icons } from "./icons.js";
 import { profile, searchBox } from "./explorer.js";
@@ -39,10 +40,6 @@ async function boot() {
   $("loadingRegion").textContent = $("regionName").textContent = region.name;
   $("canton").textContent = region.canton ?? "Graubünden";
   $("cantonalCredit").hidden = region.data !== "walensee" && region.id !== "laax";
-  const hasModel = region.terrain !== "none";
-  $("terrain").disabled = !hasModel;
-  $("terrain").closest("label").hidden = !hasModel;
-  $("noModel").hidden = hasModel;
 
   const renderer = new T.WebGLRenderer({
     canvas: view,
@@ -1015,9 +1012,16 @@ gl_FragColor=vec4(land,1.);
     dirty = true;
     request();
   }
-  const terrainSize = 4000;
-  let outsideModel;
-  if (region.terrain === "partial")
+  const experimental = region.terrain === "autoates";
+  const scenario = $("terrainScenario");
+  scenario.hidden = !experimental;
+  scenario.onchange = syncTerrain;
+  let outsideModel, grids;
+  if (experimental)
+    $("terrainNote").textContent =
+      "Experimental · No local validation or live forecast. " +
+      "Unshaded terrain can still be hazardous. Do not use for routing.";
+  else if (region.terrain === "partial")
     $("terrainNote").textContent =
       "The dashed line marks the edge of the Graubünden model. " +
       "10-year scenario with forest cover. No live forecast. " +
@@ -1032,14 +1036,12 @@ gl_FragColor=vec4(land,1.);
       path(polygon);
       outsideModel = polygon.path;
     }
-    const data = new Uint8Array(buffer);
-    if (data.length !== terrainSize * terrainSize * 2)
-      throw Error("Invalid avalanche terrain grid");
+    grids = terrainGrids(buffer, region.terrain);
     // Separate coverage channels retain both classes at overview zooms.
     const map = new T.DataTexture(
-      data,
-      terrainSize,
-      terrainSize,
+      grids[scenario.value],
+      grids.size,
+      grids.size,
       renderer.capabilities.isWebGL2 ? T.RGFormat : T.LuminanceAlphaFormat,
     );
     map.magFilter = T.LinearFilter;
@@ -1052,11 +1054,6 @@ gl_FragColor=vec4(land,1.);
   }
   let terrainLoading = false;
   async function syncTerrain() {
-    if (!hasModel) {
-      // A shared link can explicitly request the model on an unsupported map.
-      $("terrain").checked = false;
-      return;
-    }
     const status = $("terrainStatus");
     if (yes("terrain") && !uni.avalancheMap.value && !terrainLoading) {
       terrainLoading = true;
@@ -1075,7 +1072,12 @@ gl_FragColor=vec4(land,1.);
       }
     }
     status.hidden = !yes("terrain") || !terrainLoading;
-    uni.showTerrain.value = yes("terrain") && !!uni.avalancheMap.value;
+    const map = uni.avalancheMap.value;
+    if (map && map.image.data !== grids[scenario.value]) {
+      map.image.data = grids[scenario.value];
+      map.needsUpdate = true;
+    }
+    uni.showTerrain.value = yes("terrain") && !!map;
     $("terrainKey").hidden = !uni.showTerrain.value;
     if (outsideModel) dirty = true;
     if (chosen && !chosen.path && !chosen.house && !chosen.place)
@@ -1084,19 +1086,13 @@ gl_FragColor=vec4(land,1.);
   }
   function pointDescription({ x, z }) {
     const coords = "E " + fmt(region.origin[0] + x) + "   N " + fmt(region.origin[1] - z);
-    if (!hasModel) return coords + "\nOutside model coverage · Safety unknown";
     if (!uni.showTerrain.value) return coords;
     if (outsideModel && ink.isPointInPath(outsideModel, x, z))
       return coords + "\nOutside model coverage · Safety unknown";
-    const cell = (v) => lim(Math.floor(v / 5), 0, terrainSize - 1);
-    const i = 2 * (cell(z) * terrainSize + cell(x));
-    const data = uni.avalancheMap.value.image.data;
-    const zone = data[i]
-      ? "Potential avalanche release area"
-      : data[i + 1]
-        ? "Avalanche flow path or runout"
-        : "Unshaded terrain · Safety unknown";
-    return coords + "\n10-year scenario · " + zone;
+    const label = experimental
+      ? "Experimental · " + scenario.selectedOptions[0].text
+      : "10-year scenario";
+    return coords + "\n" + label + " · " + terrainZone(uni.avalancheMap.value.image, x, z);
   }
   function centerFeature() {
     if (!chosen) return;
@@ -1389,6 +1385,8 @@ gl_FragColor=vec4(land,1.);
     params.set("survey", $("survey").value);
     params.set("period", $("period").value);
     params.set("layers", toggles.map((t) => +yes(t)).join(""));
+    if (experimental && scenario.value === "infrequent")
+      params.set("scenario", scenario.value);
     if (centred) params.set("focus", "1");
     if (chosen) {
       if (chosen.path)
@@ -1429,6 +1427,7 @@ gl_FragColor=vec4(land,1.);
     const bits = p.get("layers");
     if (/^[01]{7,8}$/.test(bits))
       toggles.forEach((id, i) => ($(id).checked = bits[i] === "1"));
+    scenario.value = experimental && p.get("scenario") === "infrequent" ? "infrequent" : "typical";
     syncTerrain();
     const code = p.get("item") || "";
     if (code.startsWith("a-") || /^[arl][0-9]+$/.test(code)) {

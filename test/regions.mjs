@@ -103,7 +103,7 @@ for (const region of regions) {
   assert.ok(lift, checks.lift);
   if (checks.data === "walensee") {
     assert.equal(dataPath(region), "data/walensee/");
-    assert.equal(region.terrain, "none");
+    assert.equal(region.terrain, "autoates");
     assert.equal(region.canton, "St. Gallen");
     for (const name of region.landmarks)
       assert.ok(labels.some((p) => p[2] === name), name);

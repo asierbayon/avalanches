@@ -17,9 +17,10 @@ Drag with one finger or the mouse to pan. Choose **Orbit** and drag sideways to 
 
 Click a feature or choose a footprint from the map controls. Use the link icon to copy a URL with the current region, camera, layers and selection. The URL does not grant new access. The historical surveys cannot establish current avalanche danger or whether a piste is open.
 
-The Walensee square lies outside the Graubünden avalanche model. It shows historical footprints only.
+Turn on **Avalanche terrain** under **Avalanches** to see potential release areas in pink and simulated paths and runout in turquoise. Click bare terrain to inspect the model at that point. The layer loads on first use and stays independent of historical footprints and the woodland switch. Neither model provides a live forecast. Unshaded terrain can still be hazardous.
 
-On maps with model coverage, turn on **Avalanche terrain** under **Avalanches** to see potential release areas in pink and simulated paths and runout in turquoise. Click bare terrain to inspect the model at that point. The layer loads locally on first use and stays independent of the historical footprints and the woodland switch. The dashed line on the Laax map marks the model boundary. Parts of the northern map lie outside Graubünden. The model provides no live forecast. Unshaded terrain can still be hazardous.
+- **Flumserberg, Wildhaus and Chäserrugg** share an experimental model. Compare **Typical** and **Infrequent** in the legend. Infrequent allows more starting zones and longer paths. Copying the view link preserves the scenario. The settings have no local validation. Do not use these estimates for route decisions.
+- **Davos, Arosa and Laax** use the Graubünden 10-year scenario. The dashed line in Laax marks the model boundary. Parts of the northern map lie outside Graubünden.
 
 ## Historical avalanche footprints
 
@@ -60,7 +61,9 @@ See [how to rebuild the regional maps](scripts/regions.md) for the new terrain, 
 
 ## Avalanche terrain data
 
-The terrain layer uses the 10-year return period scenario with forest cover from Y. Bühler, P. Bebi and M. Christen (2022), [Large Scale Hazard Indication Simulations for avalanches, canton of Grisons](https://doi.org/10.16904/envidat.316), WSL/SLF, EnviDat (WSL Data Policy). The [study](https://doi.org/10.5194/nhess-22-1825-2022) describes the model and its limitations. The return period describes the simulated conditions. It does not predict how often an individual slope will release.
+The Walensee layer uses [AutoATES v3](https://github.com/AutoATES/autoATES-v3.0-issw) to estimate potential release areas and [AvaFrame com4FlowPy](https://docs.avaframe.org/en/latest/moduleCom4FlowPy.html) to model paths and runout. The inputs are swissALTI3D and FOEN / WSL NFI vegetation heights. Both scenarios use western Canadian defaults on a 10 m grid and have no assigned Swiss return period. See the [Walensee model inputs, assumptions and rebuild instructions](scripts/regions.md#experimental-walensee-avalanche-terrain).
+
+The Graubünden layer uses the 10-year return period scenario with forest cover from Y. Bühler, P. Bebi and M. Christen (2022), [Large Scale Hazard Indication Simulations for avalanches, canton of Grisons](https://doi.org/10.16904/envidat.316), WSL/SLF, EnviDat (WSL Data Policy). The [study](https://doi.org/10.5194/nhess-22-1825-2022) describes the model and its limitations. The return period describes the simulated conditions. It does not predict how often an individual slope will release.
 
 To regenerate `public/data/avalanche-terrain.bin`, extract `10yfor.7z` from the dataset and run `uv run --with fiona --with rasterio scripts/avalanche_terrain.py /path/to/10yFor`. The script rasterizes the release polygons and simulation outlines onto the atlas extent. The gzip stream holds 4000 × 4000 cells at 5 m spacing, starting in the northwest. Each cell has two bytes (0 or 255) for potential release and simulated flow respectively. Release takes precedence where they overlap. The grid spacing describes the display resolution, and the model boundaries are approximate.
 

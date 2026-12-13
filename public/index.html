@@ -125,9 +125,6 @@
         </div>
         <div class="section" id="avalanches">
           <div class="heading">Avalanches</div>
-          <p id="noModel" hidden>
-            Footprints cover the full Walensee map. The Graubünden avalanche model does not cover this area.
-          </p>
           <label class="row"
             ><span data-i="terrain"></span>Avalanche terrain<input
               type="checkbox"
@@ -138,6 +135,10 @@
           /></label>
           <p id="terrainStatus" role="status" hidden></p>
           <div id="terrainKey" class="key" hidden>
+            <select id="terrainScenario" aria-label="Avalanche terrain scenario" aria-describedby="terrainNote" autocomplete="off" hidden>
+              <option value="typical">Typical scenario</option>
+              <option value="infrequent">Infrequent scenario</option>
+            </select>
             <span><i class="release"></i>Release areas</span>
             <span><i class="flow"></i>Paths &amp; runout</span>
             <p id="terrainNote">
@@ -439,7 +440,7 @@
         keine Gewähr übernommen.</span>
       </p>
       <p>
-        Avalanche terrain shows potential release areas and simulated paths
+        In Davos, Arosa and Laax, avalanche terrain shows potential release areas and simulated paths
         and runout from the
         <a href="https://doi.org/10.16904/envidat.316" target="_blank"
           >Graubünden avalanche model</a
@@ -451,6 +452,17 @@
         accounts for forest cover even when trees are hidden. The colours
         show where avalanches could start or travel under those assumptions.
         They cannot establish whether a route is safe today.
+      </p>
+      <p>
+        Flumserberg, Wildhaus and Chäserrugg use an experimental model on a
+        10 m grid. We used swissALTI3D and NFI vegetation heights with
+        <a href="https://github.com/AutoATES/autoATES-v3.0-issw" target="_blank">AutoATES v3</a>
+        for potential release areas and
+        <a href="https://docs.avaframe.org/en/latest/moduleCom4FlowPy.html" target="_blank">Flow-Py</a>
+        for paths and runout. The Infrequent scenario allows more starting
+        areas and longer paths than Typical. Both use western Canadian
+        settings without local validation. Neither gives a local return
+        period or current avalanche danger. Do not use them for route decisions.
       </p>
       <p>
         Survey dates indicate image acquisition. The inventory is incomplete.

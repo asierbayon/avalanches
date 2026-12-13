@@ -346,6 +346,7 @@ kbd {
   flex-shrink: 0;
   height: 10px;
 }
+#terrainScenario,
 #terrainNote {
   grid-column: 1 / -1;
 }
@@ -363,7 +364,6 @@ kbd {
 #terrainStatus {
   margin-left: 1.92rem;
 }
-#noModel,
 #historyNote {
   margin-top: 0.45rem;
   font-size: 0.8rem;
