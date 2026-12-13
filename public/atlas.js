@@ -1,3 +1,4 @@
+import { makeWipeout } from "./wipeout.js";
 import { addWinterBuildings } from "./winter-buildings.js";
 import { treeShadows, winterForestMaterial } from "./winter-forest.js";
 import { lakePattern, winterShader, winterSky, winterTextures } from "./winter-terrain.js";
@@ -361,6 +362,8 @@ gl_FragColor=vec4(land,1.);
     groupF = new T.Group();
   scene.add(groupB, groupF);
   addWinterBuildings(T, groupB, buildings);
+  const wipeout = region.id === "flumserberg" ? makeWipeout(T, height) : null;
+  if (wipeout) scene.add(wipeout);
   const treeMat = winterForestMaterial(T);
   function forest() {
     const a = new Uint16Array(trees);
@@ -903,6 +906,7 @@ gl_FragColor=vec4(land,1.);
     uni.road.value = +yes("roads");
     uni.wood.value = +yes("wood");
     uni.bld.value = +yes("built");
+    if (wipeout) wipeout.visible = dist < 1250 && !uni.showTerrain.value;
     groupB.visible = yes("built");
     groupF.visible = yes("wood") && dist < 9250;
     if (groupF.visible)
