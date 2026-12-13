@@ -1,3 +1,4 @@
+import { catalogue, footprintDetails, historyControls, sourceName } from "./avalanches.js";
 import { icons } from "./icons.js";
 import { profile, searchBox } from "./explorer.js";
 icons();
@@ -75,7 +76,11 @@ async function boot() {
   const [
     runs,
     lifts,
-    ev,
+    spot,
+    aerial,
+    wet,
+    reference,
+    register,
     places,
     elev,
     buildings,
@@ -85,9 +90,8 @@ async function boot() {
     streets,
     ways,
   ] = await Promise.all([
-    ...["runs.json", "lifts.json", "paths.json", "labels.json"].map((f) =>
-      asset(f),
-    ),
+    ...["runs", "lifts", "paths", "aerial", "wet", "reference", "register", "labels"]
+      .map((name) => asset(name + ".json")),
     ...["dem.bin", "buildings.bin", "trees.bin"].map((f) => asset(f, "binary")),
     ...["relief.jpg", "surface.webp", "roads.png"].map((f) =>
       asset(f, "image"),
@@ -491,7 +495,6 @@ void main(){
     dist = 13250,
     yaw = 0.65,
     tilt = 0.73,
-    year = 0,
     chosen = null,
     scale = 1,
     w = 0,
@@ -544,7 +547,9 @@ void main(){
     e.w = r - l;
     e.h = b - t;
   }
-  for (const list of [runs, lifts, ...ev])
+  const records = catalogue(spot, aerial, wet, reference, register);
+  const footprints = historyControls(records, clear, show);
+  for (const list of [runs, lifts, records.all])
     list.forEach((e, i) => {
       e.isLift = list === lifts;
       e.index = i;
@@ -572,10 +577,12 @@ void main(){
       ink.fillStyle = "rgba(255,102,42,.72)";
       ink.strokeStyle = "#d74217";
       ink.lineWidth = Math.max(3, width * 0.24);
-      for (const a of ev[year]) {
+      for (const a of footprints.rows) {
+        ink.globalAlpha = a.evidence === "vermutet" ? 0.48 : 1;
         ink.fill(a.path, "evenodd");
         ink.stroke(a.path);
       }
+      ink.globalAlpha = 1;
     }
     if (yes("ski")) {
       for (const e of runs)
@@ -648,7 +655,7 @@ void main(){
       }
     }
   }
-  function feature(u, v) {
+  function feature(u, v, cycle = false) {
     ink.lineWidth = Math.max(lastWidth * 1.8, (dist / h) * 10);
     const near = (e) =>
       Math.abs(u - e.x) < e.w / 2 + ink.lineWidth &&
@@ -659,9 +666,17 @@ void main(){
     if (yes("lift"))
       for (const e of lifts)
         if (near(e) && ink.isPointInStroke(e.path, u, v)) return e;
-    if (yes("ava"))
-      for (const e of ev[year])
-        if (near(e) && ink.isPointInPath(e.path, u, v, "evenodd")) return e;
+    if (yes("ava")) {
+      // Repeated clicks at a shared location step through overlapping outlines.
+      let first, next = false;
+      for (const e of footprints.rows) {
+        if (!near(e) || !ink.isPointInPath(e.path, u, v, "evenodd")) continue;
+        if (!cycle || !chosen?.polys || next) return e;
+        first ??= e;
+        next = e === chosen;
+      }
+      if (first) return first;
+    }
     if (yes("ski"))
       for (const e of runs)
         if (e.a && near(e) && ink.isPointInPath(e.path, u, v)) return e;
@@ -1090,7 +1105,7 @@ void main(){
     if (!chosen) return;
     centred = true;
     const a = chosen;
-    const ang = a.polys
+    const ang = a.polys && a.aspect
       ? Math.PI -
         (["N", "NE", "E", "SE", "S", "SW", "W", "NW"].indexOf(a.aspect) *
           Math.PI) /
@@ -1109,7 +1124,7 @@ void main(){
     chosen = a;
     if (small()) side.classList.add("fold");
     let titleText, desc, kind;
-    if (a.place) {
+    if (a.place && !a.polys) {
       kind = a.kind;
       titleText = a.name;
       desc = fmt(height(a.x, a.z)) + " m elevation";
@@ -1124,27 +1139,8 @@ void main(){
         " m";
     } else if (a.polys) {
       $("ava").checked = true;
-      $("event").value = a.index;
-      kind =
-        (year ? "24 January 2018" : "16 January 2019") + " · #" + (a.index + 1);
-      titleText = {
-        SLAB: "Slab avalanche",
-        LOOSE_SNOW: "Loose snow avalanche",
-        FULL_DEPTH: "Full-depth avalanche",
-        UNKNOWN: "Avalanche",
-      }[a.typ];
-      desc =
-        a.aspect +
-        " aspect · " +
-        (a.area / 10000).toFixed(2) +
-        " ha · " +
-        fmt(a.alt - a.end) +
-        " m drop\nRelease " +
-        fmt(a.alt) +
-        " m · Deposit " +
-        fmt(a.end) +
-        " m" +
-        (a.cut ? "\nFootprint extends beyond this map." : "");
+      $("event").value = a.key;
+      ({ kind, titleText, desc } = footprintDetails(a, fmt));
     } else if (a.p) {
       const lift = a.isLift;
       $(lift ? "lift" : "ski").checked = true;
@@ -1209,40 +1205,6 @@ void main(){
     go(1);
   };
   $("sourcesButton").onclick = () => $("sources").showModal();
-  function season(y) {
-    year = y;
-    clear();
-    $("ava").checked = true;
-    for (const [i, id] of ["recent", "old"].entries()) {
-      $(id).classList.toggle("on", i === y);
-      $(id).setAttribute("aria-pressed", i === y);
-    }
-    $("event").replaceChildren(
-      new Option(ev[y].length + " mapped footprints", ""),
-    );
-    ev[y].forEach((a, i) =>
-      $("event").add(
-        new Option(
-          "#" +
-            (i + 1) +
-            " · " +
-            (a.area / 10000).toFixed(2) +
-            " ha · " +
-            a.aspect,
-          i,
-        ),
-      ),
-    );
-    dirty = true;
-    request();
-  }
-  $("event").onchange = () => {
-    const v = $("event").value;
-    if (v === "") return clear();
-    show(ev[year][+v], true);
-  };
-  $("recent").onclick = () => season(0);
-  $("old").onclick = () => season(1);
   for (const check of document.querySelectorAll("input[type=checkbox]"))
     check.onchange = () => {
       if (check.id === "terrain") return syncTerrain();
@@ -1306,7 +1268,7 @@ void main(){
       tip.hidden = !a;
       if (a) {
         tip.textContent = a.polys
-          ? "Avalanche · " + (a.area / 10000).toFixed(2) + " ha"
+          ? [a.when, sourceName(a), a.hectares].join(" · ")
           : title(a);
         tip.style.left = lim(u + 14, 5, w - tip.offsetWidth - 8) + "px";
         tip.style.top = Math.max(v - 38, 6) + "px";
@@ -1338,7 +1300,7 @@ void main(){
     if (!moved && e.button === 0) {
       const a = pick(e.clientX, e.clientY);
       if (a) {
-        const over = feature(...a);
+        const over = feature(...a, true);
         const building =
           dist < 2900 &&
           yes("built") &&
@@ -1399,14 +1361,15 @@ void main(){
       "camera",
       [x, z, dist, yaw, tilt].map((v) => +v.toFixed(4)).join(","),
     );
-    params.set("survey", year ? "2018" : "2019");
+    params.set("survey", $("survey").value);
+    params.set("period", $("period").value);
     params.set("layers", toggles.map((t) => +yes(t)).join(""));
     if (centred) params.set("focus", "1");
     if (chosen) {
       if (chosen.path)
         params.set(
           "item",
-          (chosen.polys ? "a" : chosen.isLift ? "l" : "r") + chosen.index,
+          chosen.polys ? "a-" + chosen.key : (chosen.isLift ? "l" : "r") + chosen.index,
         );
       else if (chosen.place) {
         params.set(
@@ -1436,15 +1399,17 @@ void main(){
     )
       return;
     flying++;
-    season(+(p.get("survey") === "2018"));
+    footprints.apply(p.get("survey") || "2019", p.get("period"));
     [x, z, dist, yaw, tilt] = cam;
     const bits = p.get("layers");
     if (/^[01]{7,8}$/.test(bits))
       toggles.forEach((id, i) => ($(id).checked = bits[i] === "1"));
     syncTerrain();
     const code = p.get("item") || "";
-    if (/^[arl][0-9]+$/.test(code)) {
-      const a = { a: ev[year], r: runs, l: lifts }[code[0]][+code.slice(1)];
+    if (code.startsWith("a-") || /^[arl][0-9]+$/.test(code)) {
+      const a = code.startsWith("a-")
+        ? footprints.rows.find((row) => row.key === code.slice(2))
+        : { a: footprints.rows, r: runs, l: lifts }[code[0]][+code.slice(1)];
       if (a) {
         show(a);
         centred = p.has("focus");
@@ -1497,7 +1462,7 @@ void main(){
   };
   window.addEventListener("hashchange", restore);
 
-  season(0);
+  footprints.apply("all", "all");
   resize();
   restore();
   draw();

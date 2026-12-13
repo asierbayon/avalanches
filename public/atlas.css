@@ -343,25 +343,36 @@ kbd {
 #terrainStatus {
   margin-left: 1.92rem;
 }
-.tab {
-  display: flex;
-  padding: 3px;
-  gap: 3px;
-  background: #05121c70;
-  border-radius: 10px;
-  margin: 0.48rem 0 0.65rem;
+#survey {
+  margin-top: 0.4rem;
 }
-.tab button {
-  font-size: 0.875rem;
-  flex: 1;
-  border-radius: 8px;
-  min-height: 34px;
-  color: #c9d9e6;
+.timeline {
+  display: grid;
+  grid-template-columns: 38px 1fr 38px;
+  gap: 6px;
+  margin: 6px 0;
 }
-.tab .on {
-  background: var(--mint);
-  color: #0b2b33;
-  font-weight: 650;
+.timeline button {
+  font-size: 1.4rem;
+  line-height: 1;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--mint);
+}
+.timeline button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.45;
+}
+#period {
+  padding-left: 1.9rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#period:disabled {
+  opacity: 1;
+  background-image: none;
+  cursor: default;
 }
 select {
   appearance: none;
@@ -727,9 +738,6 @@ progress {
   }
   #find {
     padding: 0 0.6rem 0.6rem;
-  }
-  .tab button {
-    font-size: 0.8rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

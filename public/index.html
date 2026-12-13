@@ -114,9 +114,11 @@
               id="ava"
               checked
           /></label>
-          <div class="tab" aria-label="Historical survey date">
-            <button id="old">24 Jan 2018</button
-            ><button id="recent" class="on">16 Jan 2019</button>
+          <select id="survey" aria-label="Avalanche source"></select>
+          <div class="timeline">
+            <button id="older" aria-label="Earlier year" title="Earlier year">‹</button>
+            <select id="period" aria-label="Avalanche year or winter"></select>
+            <button id="newer" aria-label="Later year" title="Later year">›</button>
           </div>
           <select id="event" aria-label="Inspect a mapped avalanche"></select>
         </div>
@@ -283,8 +285,10 @@
         pinch. Use the arrow keys to pan and + or − to zoom.
       </p>
       <p>
-        Use search to find a run, lift or place. Choose an avalanche from either
-        survey to fly to its mapped footprint. Copy a view link to reopen the
+        Use search to find a run, lift or place. Filter footprints by source
+        and year, then choose one to fly to it. Click an overlap repeatedly
+        to inspect each outline. Lighter outlines indicate presumed extents.
+        Counts include overlapping records from different sources. Copy a view link to reopen the
         same camera angle and layers. Zoom into Davos Dorf to see roof forms,
         individual tree symbols and house numbers. Distances and the scale at
         the centre of the view are approximate horizontal measurements. Profiles
@@ -335,6 +339,24 @@
         >.
       </p>
       <p>
+        Additional outlines are clipped and simplified. E. D. Hafner and
+        J. F. Dal’s <a href="https://doi.org/10.16904/envidat.579" target="_blank">25 February 1999 aerial survey</a>
+        is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">CC BY-SA 4.0</a>.
+        The Swiss Avalanche Warning Service’s
+        <a href="https://doi.org/10.16904/envidat.39" target="_blank">selected wet-snow avalanches</a>
+        and E. D. Hafner’s
+        <a href="https://doi.org/10.16904/envidat.423" target="_blank">winter 2020/21 reference outlines</a>
+        are available under ODbL via EnviDat.
+      </p>
+      <p>
+        Quelle: <a href="https://geodienste.ch/services/naturereigniskataster" target="_blank">Naturereigniskataster (StorMe)</a>,
+        Kanton Graubünden, 12.12.2026.
+        <a href="https://geo.gr.ch/fileadmin/user_upload/Geodaten/Nutzungsbedingungen/Nutzungsbestimmungen.pdf" target="_blank">Cantonal terms</a> apply.
+        <span lang="de">Hinsichtlich der inhaltlichen Richtigkeit, Genauigkeit,
+        Aktualität und Vollständigkeit der veröffentlichten Informationen wird
+        keine Gewähr übernommen.</span>
+      </p>
+      <p>
         Avalanche terrain shows potential release areas and simulated paths
         and runout from the
         <a href="https://doi.org/10.16904/envidat.316" target="_blank"
@@ -364,7 +386,7 @@
         <img src="mountain.svg" width="66" alt="" />
         <h1>Davos Klosters</h1>
         <p id="status" role="status">Loading the mountains…</p>
-        <progress value="0" max="11"></progress
+        <progress value="0" max="15"></progress
         ><button id="retry" class="done" hidden>Try again</button>
       </div>
     </div>
