@@ -8,6 +8,8 @@ const normalize = (s) =>
 
 export function searchBox({
   presets,
+  otherRegions,
+  switchRegion,
   places,
   runs,
   lifts,
@@ -33,6 +35,8 @@ export function searchBox({
       key: normalize(name + " " + kind),
     });
   presets.forEach(([name], i) => add(name, "View", () => go(i)));
+  for (const region of otherRegions)
+    add(region.name, "Region", () => switchRegion(region));
   for (const p of places) {
     const [x, z, name, k, c] = p;
     if (k === "housenumber" || seen.has(name) || !name) continue;

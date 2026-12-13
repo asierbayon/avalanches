@@ -1,3 +1,4 @@
+import { dataPath, regionFor, regionLink, regions } from "./regions.js";
 import { catalogue, footprintDetails, historyControls, sourceName } from "./avalanches.js";
 import { icons } from "./icons.js";
 import { profile, searchBox } from "./explorer.js";
@@ -22,6 +23,17 @@ async function boot() {
     side = $("side"),
     V = T.Vector3;
 
+  const region = regionFor(new URL(location.href));
+  const picker = $("region");
+  const switchRegion = (next) => location.assign(regionLink(location.href, next));
+  for (const { id, name } of regions) picker.add(new Option(name, id));
+  picker.value = region.id;
+  picker.onchange = () => switchRegion(regions[picker.selectedIndex]);
+  window.addEventListener("pageshow", () => (picker.value = region.id));
+  document.title = region.name + " · 3D Ski Atlas";
+  view.setAttribute("aria-label", "3D ski map of " + region.name);
+  $("loadingRegion").textContent = $("regionName").textContent = region.name;
+
   const renderer = new T.WebGLRenderer({
     canvas: view,
     antialias: true,
@@ -43,7 +55,7 @@ async function boot() {
   if (small()) side.classList.add("fold");
   const bar = document.querySelector("progress");
   async function loadAsset(name, mode = "json") {
-    const response = await fetch("data/" + name);
+    const response = await fetch(dataPath(region) + name);
     if (!response.ok)
       throw Error("Loading " + name + " failed (" + response.status + ")");
     let value;
@@ -98,9 +110,13 @@ async function boot() {
     ),
     asset("ways.bin", "binary"),
   ]);
+  $("ungraded").hidden = !runs.some((run) => run.d === "unknown");
   const heights = new Int16Array(elev);
+  let lowest = Infinity, highest = -Infinity;
   for (let i = 0; i < heights.length; i++) {
     if (i % 2501) heights[i] += heights[i - 1];
+    lowest = Math.min(lowest, heights[i] * 0.2);
+    highest = Math.max(highest, heights[i] * 0.2);
   }
   function height(x, z) {
     x = lim(x / 8, 0, 2499.999);
@@ -313,7 +329,7 @@ gl_FragColor=vec4(mix(land,vec3(.86,.915,.96),smoothstep(0.,1.,(dist-haze*.76)/1
       const x = edge < 2 ? a : edge === 2 ? 0 : 20000,
         z = edge < 2 ? edge * 20000 : a,
         k = xyz.length / 3;
-      xyz.push(x, height(x, z), z, x, 650, z);
+      xyz.push(x, height(x, z), z, x, Math.min(650, lowest - 100), z);
       if (a) ix.push(k - 2, k - 1, k, k, k - 1, k + 1);
     }
     const g = new T.BufferGeometry();
@@ -478,23 +494,13 @@ void main(){
     }
     tile.meshes.forEach((m, i) => (m.visible = i === +high));
   }
+  const [home, ...destinations] = region.views;
   const presets = [
-    ["Davos · mountain view", 10700, 10300, 13250, 0.65, 0.73],
+    home,
     ["Full region · 20 × 20 km", 10000, 10000, 28200, 0, 1.33],
-    ["Davos Dorf · streets", 11236, 10039, 940, 0.63, 0.66],
-    ["Davos Platz · town centre", 10075, 11620, 1340, 2.5, 0.75],
-    ["Parsenn · Weissfluhjoch", 9330, 6890, 5600, 0.55, 0.81],
-    ["Jakobshorn", 11500, 13450, 5700, -2.5, 0.84],
-    ["Klosters · Gotschna", 13100, 3500, 5700, 1.28, 0.85],
-    ["Rinerhorn", 8510, 17450, 5500, -2.7, 0.88],
-    ["Pischa", 16200, 10100, 5100, -0.87, 0.81],
-    ["Dischma · avalanche valley", 15330, 15800, 8900, 1.07, 0.78],
+    ...destinations,
   ];
-  let x = 10700,
-    z = 10300,
-    dist = 13250,
-    yaw = 0.65,
-    tilt = 0.73,
+  let [, x, z, dist, yaw, tilt] = home,
     chosen = null,
     scale = 1,
     w = 0,
@@ -508,6 +514,7 @@ void main(){
     intermediate: "#df123c",
     advanced: "#172330",
     freeride: "#e49d00",
+    unknown: "#8448af",
   };
   const grades = {
     easy: "Easy",
@@ -515,6 +522,7 @@ void main(){
     intermediate: "Intermediate",
     advanced: "Advanced",
     freeride: "Freeride",
+    unknown: "Ungraded",
   };
   const title = (e) =>
     [e.r, e.n].filter(Boolean).join(" · ") ||
@@ -636,8 +644,8 @@ void main(){
     const o = ray.ray.origin,
       d = ray.ray.direction;
     if (d.y >= 0) return;
-    const start = Math.max(0, (3170 - o.y) / d.y),
-      end = (910 - o.y) / d.y,
+    const start = Math.max(0, (highest - o.y) / d.y),
+      end = (lowest - o.y) / d.y,
       step = Math.max(8, (end - start) / 310);
     for (let t = start; t <= end + step; t += step) {
       const u = o.x + t * d.x,
@@ -681,22 +689,8 @@ void main(){
       for (const e of runs)
         if (e.a && near(e) && ink.isPointInPath(e.path, u, v)) return e;
   }
-  function keyplace(n) {
-    return [
-      "Davos Platz",
-      "Davos Dorf",
-      "Klosters",
-      "Weissfluhjoch",
-      "Jakobshorn",
-      "Gotschnagrat",
-      "Davoser See",
-      "Rinerhorn",
-      "Parsennhütte",
-      "Pischa",
-    ].includes(n);
-  }
   function rank(p) {
-    return keyplace(p[2])
+    return region.landmarks.includes(p[2]) && p[3] !== "transportation_name"
       ? 0
       : p[4] === "village"
         ? 1
@@ -1090,7 +1084,7 @@ void main(){
     request();
   }
   function pointDescription({ x, z }) {
-    const coords = "E " + fmt(2772000 + x) + "   N " + fmt(1197000 - z);
+    const coords = "E " + fmt(region.origin[0] + x) + "   N " + fmt(region.origin[1] - z);
     if (!uni.showTerrain.value) return coords;
     const cell = (v) => lim(Math.floor(v / 5), 0, terrainSize - 1);
     const i = 2 * (cell(z) * terrainSize + cell(x));
@@ -1187,6 +1181,8 @@ void main(){
   }
   searchBox({
     presets,
+    otherRegions: regions.filter((r) => r !== region),
+    switchRegion,
     places,
     runs,
     lifts,

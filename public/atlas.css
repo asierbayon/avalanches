@@ -121,6 +121,23 @@ header {
   align-items: center;
   padding: var(--pad) 1rem 0.94rem;
 }
+header > div {
+  flex: 1;
+  min-width: 0;
+}
+#region {
+  background-color: transparent;
+  background-position: right center;
+  padding: 0.16rem 1.1rem 0.16rem 0;
+  border: 0;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 1.08rem;
+  letter-spacing: -0.035em;
+}
+#region:hover {
+  color: var(--mint);
+}
 .sub {
   font-size: 0.81rem;
   color: var(--muted);
@@ -313,6 +330,9 @@ kbd {
 .black {
   background: #101620;
   box-shadow: 0 0 0 1px #c4d4df;
+}
+.purple {
+  background: #b77fdd;
 }
 .yellow {
   background: #ffc12f;
@@ -743,6 +763,14 @@ progress {
   }
   #find {
     padding: 0 0.6rem 0.6rem;
+  }
+}
+@media (max-width: 365px) {
+  header img {
+    display: none;
+  }
+  #region {
+    font-size: 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

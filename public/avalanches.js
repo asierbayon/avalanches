@@ -42,7 +42,7 @@ export function catalogue([recent, old], aerial, wet, reference, register) {
 }
 
 export function filterFootprints(records, source, period) {
-  if (!sources.has(source)) source = "all";
+  if (!sources.has(source) || !records[source].length) source = "all";
   const rows = records[source];
   const periods = [...new Set(rows.map((a) => a.period))];
   if (periods.length > 1) periods.unshift("all");
@@ -103,7 +103,8 @@ export function historyControls(records, clear, select) {
   const older = document.getElementById("older");
   const newer = document.getElementById("newer");
   let current;
-  for (const [value, name] of sources) source.add(new Option(name, value));
+  for (const [value, name] of sources)
+    if (records[value].length) source.add(new Option(name, value));
 
   function apply(name, year) {
     current = filterFootprints(records, name, year);
