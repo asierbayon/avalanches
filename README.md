@@ -1,35 +1,51 @@
-# Davos Klosters 3D Ski Atlas
+# Graubünden 3D Ski Atlas
 
 The app uses WebGL and serves static assets from `public/`. From this folder, run `npm run dev` with Python 3 available and open [the local atlas](http://127.0.0.1:4587/). Alternatively, serve `public/` with any static HTTP server. All map assets and the Three.js runtime are local. There is no build step or API key.
 
-Press / to search villages, mountains, pistes and lifts. Click a feature or choose a footprint from the map controls. Use the link icon to copy a URL with the current camera, layers and selection. The URL does not grant new access. The historical surveys cannot establish current avalanche danger or whether a piste is open.
+Choose a region from the map header or press / to search for a region, village, mountain, piste or lift. Only the selected 20 × 20 km map loads. The default is Davos Klosters, including for existing view links.
 
-Turn on **Avalanche terrain** under **Avalanches** to see potential release areas in pink and simulated paths and runout in turquoise. Click bare terrain to inspect the model at that point. The layer loads locally on first use and stays independent of the historical footprints and the woodland switch. It provides no live forecast. Unshaded terrain can still be hazardous.
+| Local map | Northwest corner (LV95) | Piste features | Lift features | Footprints |
+| --- | --- | ---: | ---: | ---: |
+| [Davos Klosters](http://127.0.0.1:4587/) | E 2772000, N 1197000 | 289 | 82 | 2,251 |
+| [Arosa Lenzerheide](http://127.0.0.1:4587/?region=arosa) | E 2755000, N 1190000 | 381 | 63 | 546 |
+| [Laax Flims Falera](http://127.0.0.1:4587/?region=laax) | E 2728000, N 1201000 | 290 | 54 | 1,278 |
+
+Counts include neighbouring ski areas in each square. A route can have several mapped segments or polygons. Purple marks pistes with no recorded grade. Try **Urdenbahn** in Arosa Lenzerheide or **Falera - Curnius** in Laax Flims Falera.
+
+Click a feature or choose a footprint from the map controls. Use the link icon to copy a URL with the current region, camera, layers and selection. The URL does not grant new access. The historical surveys cannot establish current avalanche danger or whether a piste is open.
+
+Turn on **Avalanche terrain** under **Avalanches** to see potential release areas in pink and simulated paths and runout in turquoise. Click bare terrain to inspect the model at that point. The layer loads locally on first use and stays independent of the historical footprints and the woodland switch. The dashed line on the Laax map marks the model boundary. Parts of the northern map lie outside Graubünden. The model provides no live forecast. Unshaded terrain can still be hazardous.
 
 ## Historical avalanche footprints
 
-The atlas opens with all 2,251 footprints visible. Filter by source and year under **Avalanches**, use the arrows to step between available years, or select a footprint to fly to it. Click repeatedly where outlines overlap to cycle through them. Shared links preserve both filters and the selected outline. Original 2018 and 2019 survey links still work.
+Each map opens with all its footprints visible. The source menu omits empty datasets. Filter by source and year under **Avalanches**, use the arrows to step between available years, or select a footprint to fly to it. Click repeatedly where outlines overlap to cycle through them. Shared links preserve both filters and the selected outline. Original 2018 and 2019 survey links still work.
 
-| Source | Coverage | Footprints |
-| --- | --- | ---: |
-| Graubünden StorMe | January 1602 to April 2026, including 29 undated outlines | 559 |
-| Aerial imagery | 25 February 1999 | 440 |
-| Selected wet-snow avalanches | 2011–2014 | 234 |
-| SPOT6 imagery | 24 January 2018 | 739 |
-| SPOT6 imagery | 16 January 2019 | 273 |
-| Reference photographs | Winter 2020/21 | 6 |
+| Source | Davos Klosters | Arosa Lenzerheide | Laax Flims Falera |
+| --- | ---: | ---: | ---: |
+| StorMe | 559 | 245 | 250 |
+| Aerial imagery, February and March 1999 | 440 | 65 | 375 |
+| Selected wet-snow avalanches, 2011–2014 | 234 | 0 | 0 |
+| SPOT6 imagery, 24 January 2018 | 739 | 124 | 439 |
+| SPOT6 imagery, 16 January 2019 | 273 | 112 | 214 |
+| Reference photographs, winter 2020/21 | 6 | 0 | 0 |
+
+The Davos register spans January 1602 to April 2026 and includes 29 undated outlines. The Laax square includes StorMe records from Graubünden, Glarus and St. Gallen.
 
 Footprints may cover the same avalanche in different sources. A single StorMe record can also include several outlines. Lighter shading marks presumed extents. Imagery dates indicate when the image was acquired. Register dates use the recorded precision, with unknown dates grouped under **Undated**. Coverage varies by source and year, so counts cannot establish trends or current conditions.
 
 See [source credits, licenses and rebuild instructions](scripts/avalanche_history.md) for the four additional datasets. The aerial survey, StorMe and ODbL extracts are distributed separately.
 
+See [how to rebuild Arosa and Laax](scripts/regions.md) for the new terrain, ski, landscape and avalanche extracts.
+
 ## Source files
+
+- `regions.js` defines origins, asset paths, camera presets and regional view links.
 
 - `atlas.js` loads assets and controls terrain rendering, map navigation, selection and view links.
 - `avalanches.js` indexes footprints and handles source and year filtering and inspection details.
 - `explorer.js` implements search and terrain profiles. Profiles sample the height model along the mapped line. Segments can cover only part of a route.
 - `index.html`, `atlas.css` and `icons.js` define the interface.
-- `data/` contains Swiss LV95 extracts. Map coordinates are metres east and south from E 2772000, N 1197000. The binary assets are gzip streams. Serve as binary without manually applying a Content-Encoding header. If your host applies transfer compression automatically, it should leave the original bytes intact after browser decompression.
+- `data/` contains Swiss LV95 extracts. Davos files are at the top level and the other maps use `arosa/` and `laax/`. Coordinates are metres east and south from the northwest corner listed above. The binary assets are gzip streams. Serve as binary without manually applying a Content-Encoding header. If your host applies transfer compression automatically, it should leave the original bytes intact after browser decompression.
 - `npm test` checks JavaScript syntax and the bundled map data. For browser checks, search for Jatzpiste, confirm its profile, toggle woodland, copy and reopen the link, inspect a survey and a StorMe entry and fly to Davos Dorf.
 
 ## Avalanche terrain data
@@ -42,6 +58,6 @@ To regenerate `public/data/avalanche-terrain.bin`, extract `10yfor.7z` from the 
 
 © swisstopo, [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d), [swissBUILDINGS3D 3.0 Beta](https://www.swisstopo.admin.ch/en/landscape-model-swissbuildings3d-3-0-beta) and [Base Map](https://www.swisstopo.admin.ch/en/web-maps-base-map). Geometry is simplified. Tree symbols represent estimated canopy peaks derived from the 2020 FOEN / WSL National Forest Inventory LiDAR vegetation height model.
 
-The run and lift extracts come from [OpenSkiData](https://www.openskidata.org/) © OpenStreetMap contributors and Skimap.org. Avalanche outlines are from E. Hafner and Y. Bühler, SLF, [24 January 2018](https://doi.org/10.16904/envidat.77) and [16 January 2019](https://doi.org/10.16904/envidat.235). These ski and avalanche extracts are available in `data/runs.json`, `data/lifts.json` and `data/paths.json` under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Dates describe image acquisition. Coverage is incomplete.
+The run and lift extracts come from [OpenSkiData](https://www.openskidata.org/) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [OpenSkiMap.org](https://openskimap.org/), with ski areas from Skimap.org. Avalanche outlines are from E. Hafner and Y. Bühler, SLF, [24 January 2018](https://doi.org/10.16904/envidat.77) and [16 January 2019](https://doi.org/10.16904/envidat.235). These ski and avalanche extracts are available in each region’s `runs.json`, `lifts.json` and `paths.json` under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Dates describe image acquisition. Coverage is incomplete.
 
 Three.js is included under the MIT license in `public/vendor/LICENSE-three`.
