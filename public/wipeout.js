@@ -4,7 +4,7 @@ export function makeWipeout(T, height) {
   const skier = new T.Group();
   skier.position.set(x, height(x, z), z);
   skier.rotation.y = 2.61;
-  skier.scale.setScalar(9); // Exaggerate like a map symbol at close zoom.
+  skier.scale.setScalar(4.5); // Exaggerate like a map symbol at close zoom.
 
   const puffs = [], blocks = [];
   const snow = 0xffffff, ink = 0x142341, red = 0xff3920, gold = 0xffcf27;
