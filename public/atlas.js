@@ -586,6 +586,16 @@ void main(){
     paint.needsUpdate = true;
   }
   function drawFeatures(ink, width) {
+    if (uni.showTerrain.value && outsideModel) {
+      ink.save();
+      ink.fillStyle = "#293e5426";
+      ink.fill(outsideModel);
+      ink.lineWidth = width * 0.48;
+      ink.strokeStyle = "#354659";
+      ink.setLineDash([width * 1.5, width]);
+      ink.stroke(outsideModel);
+      ink.restore();
+    }
     if (yes("ava")) {
       ink.fillStyle = "rgba(255,102,42,.72)";
       ink.strokeStyle = "#d74217";
@@ -1046,10 +1056,23 @@ void main(){
     request();
   }
   const terrainSize = 4000;
+  let outsideModel;
+  if (region.partialTerrain)
+    $("terrainNote").textContent =
+      "The dashed line marks the edge of the Graubünden model. " +
+      "10-year scenario with forest cover. No live forecast. " +
+      "Unshaded areas can still be hazardous.";
   async function loadTerrain() {
-    const data = new Uint8Array(
-      await loadAsset("avalanche-terrain.bin", "binary"),
-    );
+    const [buffer, boundary] = await Promise.all([
+      loadAsset("avalanche-terrain.bin", "binary"),
+      region.partialTerrain ? loadAsset("outside.json") : null,
+    ]);
+    if (boundary) {
+      const polygon = { p: boundary, a: true };
+      path(polygon);
+      outsideModel = polygon.path;
+    }
+    const data = new Uint8Array(buffer);
     if (data.length !== terrainSize * terrainSize * 2)
       throw Error("Invalid avalanche terrain grid");
     // Separate coverage channels retain both classes at overview zooms.
@@ -1089,6 +1112,7 @@ void main(){
     status.hidden = !yes("terrain") || !terrainLoading;
     uni.showTerrain.value = yes("terrain") && !!uni.avalancheMap.value;
     $("terrainKey").hidden = !uni.showTerrain.value;
+    if (outsideModel) dirty = true;
     if (chosen && !chosen.path && !chosen.house && !chosen.place)
       $("desc").textContent = pointDescription(chosen);
     request();
@@ -1096,6 +1120,8 @@ void main(){
   function pointDescription({ x, z }) {
     const coords = "E " + fmt(region.origin[0] + x) + "   N " + fmt(region.origin[1] - z);
     if (!uni.showTerrain.value) return coords;
+    if (outsideModel && ink.isPointInPath(outsideModel, x, z))
+      return coords + "\nOutside model coverage · Safety unknown";
     const cell = (v) => lim(Math.floor(v / 5), 0, terrainSize - 1);
     const i = 2 * (cell(z) * terrainSize + cell(x));
     const data = uni.avalancheMap.value.image.data;

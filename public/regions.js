@@ -43,6 +43,7 @@ export const regions = [
   },
   {
     id: "laax",
+    partialTerrain: true,
     name: "Laax Flims Falera",
     portrait: [9000, 11830, 28700, 0.68, 0.97],
     origin: [2728000, 1201000],

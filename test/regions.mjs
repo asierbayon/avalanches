@@ -84,6 +84,12 @@ for (const region of regions) {
     assert.doesNotMatch(JSON.stringify(footprintDetails(a, String)), /NaN|undefined|Invalid Date/);
   }
 
+  assert.equal(!!region.partialTerrain, region.id === "laax");
+  if (region.partialTerrain) {
+    const ring = json("outside");
+    assert.ok(ring.length > 6 && ring.length % 2 === 0 && ring.every(inBounds));
+    assert.deepEqual(ring.slice(0, 2), ring.slice(-2));
+  }
   const terrain = unpack("avalanche-terrain");
   assert.equal(terrain.length, 4000 * 4000 * 2);
   const cells = new Uint16Array(terrain.buffer, terrain.byteOffset, terrain.length / 2);
