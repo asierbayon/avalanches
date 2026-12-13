@@ -7,6 +7,18 @@ const json = (name) => JSON.parse(read(name));
 const unpack = (name) => gunzipSync(read(name + ".bin"));
 
 assert.equal(unpack("dem").length, 2501 * 2501 * 2, "Expected a 2501 × 2501 grid");
+const terrain = unpack("avalanche-terrain");
+assert.equal(terrain.length, 4000 * 4000 * 2);
+// Check cell centres against the source polygons in LV95, including an overlap.
+function terrainAt(east, north) {
+  const x = Math.floor((east - 2772000) / 5);
+  const z = Math.floor((1197000 - north) / 5);
+  const index = 2 * (z * 4000 + x);
+  return [terrain[index], terrain[index + 1]];
+}
+assert.deepEqual(terrainAt(2785492.5, 1182997.5), [255, 0], "Release area 283730");
+assert.deepEqual(terrainAt(2787332.5, 1181197.5), [0, 255], "Dischma flow path");
+assert.deepEqual(terrainAt(2783237.5, 1186962.5), [0, 0], "Davos Dorf");
 assert.equal(unpack("trees").length % 6, 0, "Tree records use three uint16 fields");
 assert.ok(JSON.parse(unpack("ways")).length);
 const buildings = unpack("buildings");
