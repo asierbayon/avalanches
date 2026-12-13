@@ -518,16 +518,49 @@ option {
   bottom: 80px;
   left: calc(50% + 90px);
   transform: translateX(-50%);
-  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
   width: min(360px, calc(100% - 26px));
+  max-height: 52dvh;
   z-index: 2;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  padding: 3px 5px 3px 16px;
+}
+.summary h2 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.05rem;
+}
+#detailsToggle {
+  width: 100%;
+  min-height: 44px;
+  justify-content: space-between;
+  text-align: left;
+  border-radius: 8px;
+}
+#detailsToggle[aria-expanded="false"] svg {
+  transform: rotate(180deg);
+}
+#title {
+  overflow-wrap: anywhere;
+}
+#detailsToggle[aria-expanded="false"] #title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#details {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 1rem 1rem;
+  border-radius: 0 0 16px 16px;
 }
 #inspect .heading {
   color: var(--mint);
-  padding-right: 2rem;
-}
-#inspect h2 {
-  padding-right: 1rem;
 }
 #desc {
   white-space: pre-line;
@@ -535,12 +568,20 @@ option {
   color: #dfedf3;
   margin: 0.45rem 0 0.95rem;
 }
-#close {
-  position: absolute;
-  right: 0.5rem;
-  top: 0.5rem;
+#close,
+#focus {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
 }
-#focus,
+#focus {
+  margin-left: 6px;
+  color: var(--mint);
+  background: #74ebd014;
+}
+#focus:hover {
+  background: #74ebd02b;
+}
 .done {
   padding: 0.56rem 0.86rem;
   background: var(--mint);
@@ -549,13 +590,8 @@ option {
   font-size: 0.9rem;
   font-weight: 620;
 }
-#focus:hover,
 .done:hover {
   background: #a8f7e7;
-}
-#focus svg {
-  width: 17px;
-  height: 17px;
 }
 .between {
   justify-content: space-between;
@@ -563,7 +599,7 @@ option {
   color: var(--muted);
 }
 #profile {
-  padding: 0.75rem 0 1rem;
+  padding: 0.65rem 0 0;
   border-top: 1px solid var(--border);
 }
 #chart {
@@ -673,15 +709,21 @@ progress {
     display: none;
   }
 }
-@media (max-width: 830px) {
+@media (max-width: 830px), (max-height: 540px) {
+  :root {
+    --top: max(10px, env(safe-area-inset-top));
+    --bottom: max(10px, env(safe-area-inset-bottom));
+    --left: max(10px, env(safe-area-inset-left));
+    --right: max(10px, env(safe-area-inset-right));
+  }
   #side {
-    top: 10px;
-    left: 10px;
+    top: var(--top);
+    left: var(--left);
     width: min(310px, calc(100vw - 78px));
-    max-height: calc(100dvh - 70px);
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 104px);
   }
   header {
-    padding: 0.8rem 0.9rem;
+    padding: 0.55rem 0.8rem;
     gap: 0.6rem;
   }
   header img {
@@ -697,6 +739,10 @@ progress {
   #find {
     padding: 0 0.85rem 0.8rem;
   }
+  #drawer {
+    width: 44px;
+    height: 44px;
+  }
   #search {
     font-size: 1rem;
   }
@@ -704,8 +750,8 @@ progress {
     display: none;
   }
   #tools {
-    top: 10px;
-    right: 9px;
+    top: var(--top);
+    right: var(--right);
     gap: 9px;
   }
   #north svg {
@@ -716,12 +762,12 @@ progress {
     border-radius: 50%;
   }
   #scale {
-    bottom: 11px;
-    right: 12px;
+    bottom: var(--bottom);
+    right: var(--right);
   }
   #legal {
-    bottom: 10px;
-    left: 10px;
+    bottom: var(--bottom);
+    left: var(--left);
   }
   #legal button {
     max-width: calc(100vw - 130px);
@@ -729,20 +775,20 @@ progress {
   }
   #statusBar {
     left: 50%;
-    bottom: 50px;
+    bottom: calc(var(--bottom) + 40px);
   }
   #statusBar button {
     min-height: 44px;
   }
   #inspect {
     left: 50%;
-    bottom: 114px;
-    max-height: calc(100dvh - 266px);
-    overflow: auto;
+    bottom: calc(var(--bottom) + 104px);
+    max-height: min(37dvh, 328px);
   }
   #toast {
     top: auto;
-    bottom: 4rem;
+    bottom: calc(var(--bottom) + 110px);
+    pointer-events: none;
     width: max-content;
   }
   .row {
@@ -773,12 +819,6 @@ progress {
   .section {
     padding: 0.7rem 0.8rem;
   }
-  #search {
-    font-size: 0.88rem;
-  }
-  #drawer {
-    width: 28px;
-  }
   #find {
     padding: 0 0.6rem 0.6rem;
   }
@@ -789,6 +829,91 @@ progress {
   }
   #region {
     font-size: 1rem;
+  }
+  #legal button {
+    max-width: calc(100vw - 112px);
+    font-size: 0.68rem;
+    padding: 2px 5px;
+  }
+}
+@media (max-width: 490px) and (max-height: 830px) {
+  #inspect {
+    left: var(--left);
+    width: min(360px, calc(100vw - 78px));
+    transform: none;
+  }
+}
+@media (max-height: 740px) {
+  #chart {
+    height: 50px;
+  }
+  #details {
+    padding-bottom: 10px;
+  }
+  #profile {
+    padding-top: 6px;
+  }
+  #desc {
+    margin: 5px 0 8px;
+  }
+}
+@media (min-width: 540px) and (max-height: 540px) {
+  #side, #inspect {
+    left: var(--left);
+    width: min(300px, 40vw);
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 38px);
+  }
+  header {
+    padding: 3px 8px 3px 12px;
+  }
+  header img, .sub {
+    display: none;
+  }
+  #region {
+    font-size: 1rem;
+  }
+  #find {
+    padding: 0 8px 8px;
+  }
+  #results {
+    max-height: calc(100dvh - 185px);
+  }
+  #inspect {
+    transform: none;
+    bottom: calc(var(--bottom) + 38px);
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 152px);
+  }
+  #side.fold:not(.searching):has(~ #inspect:not([hidden])) {
+    max-height: 104px;
+  }
+  #tools {
+    display: grid;
+    grid-template-rows: 48px 39px 44px 44px;
+    gap: 6px;
+  }
+  #north {
+    grid-column: 2;
+  }
+  #tools .tools:nth-child(2) {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  #tools .tools:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2 / 5;
+  }
+  #tools .tools:last-child {
+    grid-column: 1;
+    grid-row: 3 / 5;
+  }
+  #statusBar {
+    left: calc(50% + min(12vw, 100px));
+    bottom: var(--bottom);
+  }
+  #legal button {
+    max-width: 40vw;
+    font-size: 0.68rem;
+    padding: 2px 5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

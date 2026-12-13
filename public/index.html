@@ -248,29 +248,42 @@
     </div>
     <div id="pin" hidden></div>
     <article class="panel" id="inspect" hidden aria-live="polite">
-      <button
-        id="close"
-        class="icon"
-        data-i="close"
-        aria-label="Close details"
-      ></button>
-      <div class="heading" id="kind"></div>
-      <h2 id="title"></h2>
-      <p id="desc"></p>
-      <div id="profile" hidden>
-        <div class="between">
-          <span>Elevation profile</span><span id="drop"></span>
-        </div>
-        <canvas
-          id="chart"
-          role="img"
-          aria-label="Elevation along the mapped segment"
-        ></canvas>
-        <div class="between">
-          <span id="startHeight"></span><span id="endHeight"></span>
+      <div class="summary">
+        <h2>
+          <button id="detailsToggle" aria-expanded="true" aria-controls="details">
+            <span id="title"></span><span data-i="chevron"></span>
+          </button>
+        </h2>
+        <button
+          id="focus"
+          title="Zoom to feature"
+          aria-label="Zoom to feature"
+          data-i="focus"
+        ></button>
+        <button
+          id="close"
+          class="icon"
+          data-i="close"
+          aria-label="Close details"
+        ></button>
+      </div>
+      <div id="details">
+        <div class="heading" id="kind"></div>
+        <p id="desc"></p>
+        <div id="profile" hidden>
+          <div class="between">
+            <span>Elevation profile</span><span id="drop"></span>
+          </div>
+          <canvas
+            id="chart"
+            role="img"
+            aria-label="Elevation along the mapped segment"
+          ></canvas>
+          <div class="between">
+            <span id="startHeight"></span><span id="endHeight"></span>
+          </div>
         </div>
       </div>
-      <button id="focus"><span data-i="focus"></span>Zoom to feature</button>
     </article>
     <div id="tip" hidden></div>
     <div id="toast" class="panel" role="status" hidden></div>
@@ -289,7 +302,8 @@
       <p>
         Drag to pan. Choose Orbit and drag sideways to rotate or up and down
         to tilt. Pinch to zoom and twist two fingers to turn the map.
-        Tap the compass to face north.
+        Tap the compass to face north. Tap a feature’s title to fold or
+        reopen its details. The crosshair beside the title zooms to the feature.
       </p>
       <p>
         With a mouse, scroll to zoom at the pointer. Shift-drag or right-drag

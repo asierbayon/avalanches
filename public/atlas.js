@@ -52,7 +52,8 @@ async function boot() {
   const lim = (n, a, b) => Math.max(a, Math.min(n, b)),
     fmt = (x) => Math.round(x).toLocaleString("en-US"),
     yes = (id) => $(id).checked,
-    small = () => innerWidth <= 830;
+    landscape = matchMedia("(min-width: 540px) and (max-height: 540px)"),
+    small = () => innerWidth <= 830 || landscape.matches;
   if (small()) side.classList.add("fold");
   const bar = document.querySelector("progress");
   async function loadAsset(name, mode = "json") {
@@ -935,12 +936,12 @@ void main(){
       height(camera.position.x, camera.position.z) + Math.min(dist * 0.12, 130),
     );
     camera.lookAt(x, hy, z);
-    const shift = small() ? 0 : 115;
+    const shift = landscape.matches ? Math.min(w * 0.12, 100) : small() ? 0 : 115;
     camera.setViewOffset(
       w,
       h,
       -shift,
-      centred && chosen?.path ? Math.min(h * 0.17, 143) : 0,
+      !landscape.matches && centred && chosen?.path ? Math.min(h * 0.17, 143) : 0,
       w,
       h,
     );
@@ -996,7 +997,7 @@ void main(){
     }
   }
   function resize() {
-    if (small() && w > 830 && chosen?.polys) side.classList.add("fold");
+    if (small() && w > 830 && h > 540) side.classList.add("fold");
     w = innerWidth;
     h = innerHeight;
     ratio = Math.min(devicePixelRatio, 2);
@@ -1037,6 +1038,7 @@ void main(){
   }
   function go(i) {
     const [, u, v, d, a, t] = preset(i);
+    const reserved = landscape.matches ? 360 : small() ? 0 : 394;
     fly(
       u,
       v,
@@ -1044,8 +1046,7 @@ void main(){
         (i === 1
           ? Math.max(
               1.22,
-              (1.27 * innerHeight) /
-                Math.max(260, innerWidth - (small() ? 0 : 394)),
+              (1.27 * innerHeight) / Math.max(260, innerWidth - reserved),
             )
           : 1),
       a,
@@ -1213,6 +1214,7 @@ void main(){
     $("title").textContent = titleText;
     $("kind").textContent = kind;
     $("desc").textContent = desc;
+    setDetails(true);
     $("inspect").hidden = false;
     profile(a, height, fmt);
     dirty = true;
@@ -1254,6 +1256,13 @@ void main(){
       dirty = true;
       request();
     };
+  function setDetails(open) {
+    $("details").hidden = !open;
+    $("details").scrollTop = 0;
+    $("detailsToggle").setAttribute("aria-expanded", open);
+    request();
+  }
+  $("detailsToggle").onclick = () => setDetails($("details").hidden);
   $("close").onclick = clear;
   $("focus").onclick = centerFeature;
   $("drawer").onclick = () => {
@@ -1288,7 +1297,13 @@ void main(){
     const point = pick(u, v);
     return { x, z, dist, yaw, tilt, u, v, point };
   }
+  function makeRoom() {
+    if (!small()) return;
+    side.classList.add("fold");
+    if (chosen && !$("details").hidden) setDetails(false);
+  }
   function move(start, u, v, factor, angle) {
+    makeRoom();
     dist = lim(start.dist * factor, 140, 91000);
     yaw = start.yaw + angle;
     x = start.x;
@@ -1319,6 +1334,7 @@ void main(){
     begin,
     move,
     orbit(start, dx, dy) {
+      makeRoom();
       yaw = start.yaw - dx * 0.006;
       tilt = lim(start.tilt + dy * 0.005, 0.32, 1.567);
       request();
