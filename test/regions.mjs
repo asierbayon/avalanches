@@ -8,7 +8,14 @@ const legacy = new URL("https://atlas.test/map/?lang=en#camera=1,2,3,4,5&item=r1
 assert.equal(regionFor(legacy).id, "davos");
 assert.equal(regionFor(new URL("?region=invalid", legacy)).id, "davos");
 assert.equal(dataPath(regionFor(legacy)), "data/");
-assert.deepEqual(regions.map((r) => r.id), ["davos", "arosa", "laax", "flumserberg", "wildhaus"]);
+assert.deepEqual(regions.map((r) => r.id), [
+  "davos", "arosa", "laax", "flumserberg", "wildhaus", "chaeserrugg",
+]);
+for (const spelling of ["Chäserrugg", "chaserrugg", "chaeserrugg"]) {
+  const region = regionFor(new URL("?region=" + spelling, legacy));
+  assert.equal(region.id, "chaeserrugg");
+  assert.equal(new URL(regionLink(legacy, region)).searchParams.get("region"), "chaeserrugg");
+}
 
 const walensee = {
   data: "walensee",
@@ -49,6 +56,13 @@ const expected = {
     summit: "Gamserrugg",
     lift: "Gamsalpbahn",
     run: "Oberdorf-Wildhaus",
+  },
+  chaeserrugg: {
+    ...walensee,
+    villages: ["Unterwasser", "Alt St. Johann"],
+    summit: "Chäserrugg",
+    lift: "Luftseilbahn Iltios-Chäserrugg",
+    run: "Chäserrugg Ostabfahrt",
   },
 };
 
@@ -91,6 +105,10 @@ for (const region of regions) {
     assert.equal(dataPath(region), "data/walensee/");
     assert.equal(region.terrain, "none");
     assert.equal(region.canton, "St. Gallen");
+    for (const name of region.landmarks)
+      assert.ok(labels.some((p) => p[2] === name), name);
+    for (const name of region.stations)
+      assert.ok(labels.some((p) => p[2] === name && p[3] === "poi"), name);
     const midX = (lift.p[0] + lift.p.at(-2)) / 2;
     const midZ = (lift.p[1] + lift.p.at(-1)) / 2;
     for (const [u, v] of [region.views[0].slice(1), region.portrait])

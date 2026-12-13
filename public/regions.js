@@ -110,11 +110,28 @@ export const regions = [
       ["Gamplüt", 13860, 1480, 3350, 0.62, 0.85],
     ],
   },
+  {
+    ...walensee,
+    id: "chaeserrugg",
+    name: "Chäserrugg",
+    aliases: ["chäserrugg", "chaserrugg"],
+    portrait: [10750, 5360, 11600, -3.05, 0.96],
+    stations: ["Iltios", "Alp Sellamatt", "Stöfeli (Mittelstation)"],
+    landmarks: ["Chäserrugg", "Hinderrugg", "Unterwasser", "Alt St. Johann", "Gamserrugg", "Wildhaus"],
+    views: [
+      ["Chäserrugg · mountain view", 10700, 5450, 8480, -3.02, 0.88],
+      ["Unterwasser · funicular", 10760, 3570, 3000, -2.93, 0.84],
+      ["Iltios · cable car", 11010, 4920, 4420, -3.08, 0.83],
+      ["Stöfeli · Espel", 11360, 5080, 3100, 2.84, 0.87],
+      ["Chäserrugg · summit", 11080, 7420, 3090, 2.61, 0.88],
+      ["Alt St. Johann · Alp Sellamatt", 9510, 4080, 3620, -2.74, 0.82],
+    ],
+  },
 ];
 
 export function regionFor(url) {
-  const id = url.searchParams.get("region");
-  return regions.find((region) => region.id === id) ?? regions[0];
+  const id = url.searchParams.get("region")?.toLowerCase();
+  return regions.find((r) => r.id === id || r.aliases?.includes(id)) ?? regions[0];
 }
 
 export function regionLink(url, region) {

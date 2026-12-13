@@ -25,7 +25,10 @@ export function searchBox({
     side = $("side"),
     entries = [],
     seen = new Set();
-  const add = (name, kind, action, length = 0, alias = "") =>
+  const add = (name, kind, action, length = 0, alias = "") => {
+    // Also match German transliterations such as "Chaeserrugg".
+    const lower = name.toLowerCase();
+    const alternate = lower.replaceAll("ä", "ae").replaceAll("ö", "oe").replaceAll("ü", "ue");
     entries.push({
       name,
       kind,
@@ -33,7 +36,9 @@ export function searchBox({
       length,
       alias: normalize(alias),
       key: normalize(name + " " + kind),
+      alternate: alternate === lower ? "" : normalize(alternate),
     });
+  };
   presets.forEach(([name], i) => add(name, "View", () => go(i)));
   for (const region of otherRegions)
     add(region.name, "Region", () => switchRegion(region));
@@ -90,7 +95,8 @@ export function searchBox({
     const q = normalize(input.value),
       words = q.split(/\s+/);
     const score = (e) =>
-      e.kind === "View" && e.key.startsWith(q)
+      (e.kind === "View" && (e.key.startsWith(q) || e.alternate.startsWith(q))) ||
+      (e.kind === "Region" && (e.key === q + " region" || e.alternate === q))
         ? 6
         : e.alias === q
           ? 5
@@ -103,7 +109,7 @@ export function searchBox({
                 : 1;
     items = q
       ? entries
-          .filter((e) => words.every((s) => e.key.includes(s)))
+          .filter((e) => words.every((s) => e.key.includes(s) || e.alternate.includes(s)))
           .sort((a, b) => score(b) - score(a) || b.length - a.length)
           .slice(0, 80)
       : entries.slice(0, presets.length);
