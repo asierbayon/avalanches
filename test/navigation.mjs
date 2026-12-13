@@ -1,5 +1,20 @@
 import { strict as assert } from "node:assert";
-import { bindGestures } from "../public/navigation.js";
+import { bindGestures, groundTransform } from "../public/navigation.js";
+
+const camera = {
+  x: 1000, z: 2000, yaw: 0, tilt: 0.32, dist: 500,
+  u: 200, v: 400, point: [1100, 2000],
+};
+assert.deepEqual(groundTransform(camera, 200, 400, 250, 0, 1000), { x: 1050, z: 2000 });
+assert.deepEqual(groundTransform(camera, 200, 400, 500, Math.PI / 2, 1000),
+  { x: 1100, z: 2100 });
+let lastZ = camera.z;
+for (let v = 380; v >= 0; v -= 20) {
+  const { x, z } = groundTransform(camera, 200, v, 500, 0, 1000);
+  assert.equal(x, camera.x);
+  assert.ok(z > lastZ && z - lastZ < 33, "Low-angle drag must advance steadily");
+  lastZ = z;
+}
 
 const view = { dataset: {}, setPointerCapture() {} };
 const calls = [];

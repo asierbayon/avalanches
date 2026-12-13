@@ -2,7 +2,7 @@ import { dataPath, regionFor, regionLink, regions } from "./regions.js";
 import { catalogue, footprintDetails, historyControls, sourceName } from "./avalanches.js";
 import { icons } from "./icons.js";
 import { profile, searchBox } from "./explorer.js";
-import { bindGestures } from "./navigation.js";
+import { bindGestures, groundTransform } from "./navigation.js";
 icons();
 
 const $ = (id) => document.getElementById(id);
@@ -509,7 +509,6 @@ void main(){
   }
   let [, x, z, dist, yaw, tilt] = preset(0),
     chosen = null,
-    scale = 1,
     w = 0,
     h = 0,
     ratio = 1,
@@ -982,7 +981,7 @@ void main(){
     syncDrawer();
     $("north").querySelector("svg").style.transform = "rotate(" + yaw + "rad)";
     $("pitch").textContent = tilt > 1.54 ? "3D" : "2D";
-    scale = h / (2 * dist * Math.tan(Math.PI / 10));
+    const scale = focalLength() / dist;
     const len =
       [5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
         .filter((t) => t * scale < 95)
@@ -1285,10 +1284,8 @@ void main(){
   }
   $("plus").onclick = () => zoom(0.65);
   $("minus").onclick = () => zoom(1.52);
-  function pan(dx, dy) {
-    const t = dy / Math.sin(tilt);
-    x -= (dx * Math.cos(yaw) + t * Math.sin(yaw)) / scale;
-    z -= (-dx * Math.sin(yaw) + t * Math.cos(yaw)) / scale;
+  function focalLength() {
+    return h * camera.projectionMatrix.elements[5] / 2;
   }
   function begin(u, v) {
     flying++;
@@ -1306,28 +1303,32 @@ void main(){
     makeRoom();
     dist = lim(start.dist * factor, 140, 91000);
     yaw = start.yaw + angle;
-    x = start.x;
-    z = start.z;
-    if (start.point) {
-      // Intersect the new pointer ray with the grabbed point's horizontal
-      // plane. Re-estimate eye height as the camera follows the slope.
+    const base = groundTransform(start, u, v, dist, angle, focalLength());
+    x = base.x;
+    z = base.z;
+    // At low pitch, following elevation changes can reverse a drag or send
+    // the target kilometres away. Ease into terrain correction above 32°.
+    const weight = lim((tilt - 0.56) / 0.17, 0, 1);
+    if (start.point && weight) {
+      // Align the new pointer ray with the grabbed point's horizontal plane,
+      // re-estimating eye height as the camera follows the terrain.
       const [px, pz] = start.point, y = height(px, pz);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 5; i++) {
         updateCamera();
         aim(u, v);
         const { origin, direction } = ray.ray;
+        const blend = weight * lim((-direction.y - 0.36) / 0.24, 0, 1);
+        if (!blend) break;
         const t = (y - origin.y) / direction.y;
-        if (direction.y > -0.12 || t <= 0 || t > dist * 3) {
-          if (!i) pan(u - start.u, v - start.v);
-          break;
-        }
+        if (t <= 0 || t > dist * 3) break;
         const dx = px - origin.x - direction.x * t,
           dz = pz - origin.z - direction.z * t;
-        x += dx;
-        z += dz;
+        // Damping prevents alternating corrections on steep slopes.
+        x += 0.7 * (blend * dx + (1 - blend) * (base.x - x));
+        z += 0.7 * (blend * dz + (1 - blend) * (base.z - z));
         if (Math.hypot(dx, dz) < dist * 0.0002) break;
       }
-    } else pan(u - start.u, v - start.v);
+    }
     request();
   }
   bindGestures(view, {
@@ -1405,7 +1406,12 @@ void main(){
       if (e.shiftKey) {
         yaw -= dx * Math.PI / 18;
         tilt += dy * Math.PI / 36;
-      } else pan(dx * 70, dy * 70);
+      } else {
+        const start = { x, z, dist, yaw, tilt, u: 0, v: 0 };
+        const target = groundTransform(start, dx * 70, dy * 70, dist, 0, focalLength());
+        x = target.x;
+        z = target.z;
+      }
       request();
     }
   });

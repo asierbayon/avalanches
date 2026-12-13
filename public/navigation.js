@@ -1,3 +1,21 @@
+// At shallow viewing angles the ray through a finger can cross the horizon.
+// Translate at the target's scale, rotating and zooming around the pinch
+// midpoint in map coordinates. This stays finite even over empty sky.
+export function groundTransform(start, u, v, dist, angle, focalLength) {
+  const [px, pz] = start.point ?? [start.x, start.z];
+  const ratio = dist / start.dist;
+  const x = (start.x - px) * ratio, z = (start.z - pz) * ratio;
+  const dx = (u - start.u) * dist / focalLength;
+  const dz = (v - start.v) * dist / (focalLength * Math.sin(start.tilt));
+  const yaw = start.yaw + angle;
+  return {
+    x: px + x * Math.cos(angle) + z * Math.sin(angle)
+      - dx * Math.cos(yaw) - dz * Math.sin(yaw),
+    z: pz - x * Math.sin(angle) + z * Math.cos(angle)
+      + dx * Math.sin(yaw) - dz * Math.cos(yaw),
+  };
+}
+
 // Use one baseline for the whole gesture. Browsers report the fingers of a
 // pinch separately, sometimes several times between rendered frames.
 function pose(points) {
