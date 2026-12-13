@@ -211,9 +211,18 @@ kbd {
   font-size: 0.87rem;
   padding: 0.8rem 0.4rem;
 }
-.fold #sections,
+.fold .section:not(#avalanches),
+.fold #avalanches > :not(#terrainKey, #terrainStatus),
 .searching #sections {
   display: none;
+}
+.fold #avalanches {
+  padding: 0;
+  border: 0;
+}
+.fold #terrainKey,
+.fold #terrainStatus {
+  margin: 0 1rem 0.85rem;
 }
 .section {
   border-top: 1px solid var(--border);
@@ -244,6 +253,9 @@ kbd {
 }
 .row [data-i="avalanche"] {
   color: #ff9659;
+}
+.row [data-i="terrain"] {
+  color: #ef8ece;
 }
 .row input {
   margin: 0 0 0 auto;
@@ -304,6 +316,32 @@ kbd {
 }
 .yellow {
   background: #ffc12f;
+}
+#terrainKey {
+  grid-template-columns: repeat(2, auto);
+  margin-left: 0;
+  gap: 0.42rem;
+}
+#terrainKey i {
+  flex-shrink: 0;
+  height: 10px;
+}
+#terrainNote {
+  grid-column: 1 / -1;
+}
+.release {
+  background: #d44a9e;
+}
+.flow {
+  background: #32b7cb;
+}
+#terrainNote,
+#terrainStatus {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+#terrainStatus {
+  margin-left: 1.92rem;
 }
 .tab {
   display: flex;
@@ -563,7 +601,7 @@ progress {
 #retry {
   margin: auto;
 }
-@media (max-height: 745px) {
+@media (max-height: 745px), (min-width: 831px) and (max-height: 910px) {
   :root {
     --pad: 1rem;
   }

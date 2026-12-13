@@ -41,7 +41,7 @@ async function boot() {
     small = () => innerWidth <= 830;
   if (small()) side.classList.add("fold");
   const bar = document.querySelector("progress");
-  async function asset(name, mode = "json") {
+  async function loadAsset(name, mode = "json") {
     const response = await fetch("data/" + name);
     if (!response.ok)
       throw Error("Loading " + name + " failed (" + response.status + ")");
@@ -63,6 +63,10 @@ async function boot() {
       value.needsUpdate = true;
       value.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     } else value = await response.json();
+    return value;
+  }
+  async function asset(name, mode) {
+    const value = await loadAsset(name, mode);
     bar.value++;
     if (bar.value === bar.max)
       $("status").textContent = "Drawing terrain and ski routes…";
@@ -222,6 +226,8 @@ async function boot() {
     cover: { value: cover },
     streets: { value: streets },
     paint: { value: paint },
+    avalancheMap: { value: null },
+    showTerrain: { value: false },
     road: { value: 1 },
     wood: { value: 1 },
     bld: { value: 1 },
@@ -239,6 +245,8 @@ void main(){
 }`,
     fragmentShader: `
 uniform sampler2D relief,cover,streets,paint,nearMap;uniform vec3 bounds;
+uniform sampler2D avalancheMap;
+uniform bool showTerrain;
 uniform float road,wood,bld,haze;
 varying vec2 at;varying float dist;
 void main(){
@@ -247,6 +255,11 @@ void main(){
  vec3 f=texture2D(cover,at).rgb;
  land*=1.-.28*f.g*wood-.32*f.b*bld;
  land=mix(land,vec3(.045,.14,.16)+vec3(.37,.43,.425)*b,wood*smoothstep(.03,.94,f.r)*.92);
+ if(showTerrain){
+   vec2 zones=texture2D(avalancheMap,at).${renderer.capabilities.isWebGL2 ? "rg" : "ra"};
+   vec3 tint=zones.r*vec3(.83,.16,.56)+zones.g*vec3(.03,.68,.78);
+   land=land*(1.-.69*(zones.r+zones.g))+.69*tint*(.69+.36*b);
+ }
  vec3 base=land;vec4 r=texture2D(streets,at);
  land=mix(land,r.rgb*(.81+.22*b),r.a*road);
  vec4 m=texture2D(paint,at);
@@ -1012,6 +1025,52 @@ void main(){
     dirty = true;
     request();
   }
+  const terrainSize = 4000;
+  async function loadTerrain() {
+    const data = new Uint8Array(
+      await loadAsset("avalanche-terrain.bin", "binary"),
+    );
+    if (data.length !== terrainSize * terrainSize * 2)
+      throw Error("Invalid avalanche terrain grid");
+    // Separate coverage channels retain both classes at overview zooms.
+    const map = new T.DataTexture(
+      data,
+      terrainSize,
+      terrainSize,
+      renderer.capabilities.isWebGL2 ? T.RGFormat : T.LuminanceAlphaFormat,
+    );
+    map.magFilter = T.LinearFilter;
+    map.minFilter = renderer.capabilities.isWebGL2
+      ? T.LinearMipmapLinearFilter
+      : T.LinearFilter;
+    map.generateMipmaps = renderer.capabilities.isWebGL2;
+    map.needsUpdate = true;
+    return map;
+  }
+  let terrainLoading = false;
+  async function syncTerrain() {
+    const status = $("terrainStatus");
+    if (yes("terrain") && !uni.avalancheMap.value && !terrainLoading) {
+      terrainLoading = true;
+      status.hidden = false;
+      status.textContent = "Loading avalanche terrain…";
+      try {
+        uni.avalancheMap.value = await loadTerrain();
+      } catch (error) {
+        console.error(error);
+        $("terrain").checked = false;
+        status.textContent = "Terrain unavailable. Switch on to retry.";
+        request();
+        return;
+      } finally {
+        terrainLoading = false;
+      }
+    }
+    status.hidden = !yes("terrain") || !terrainLoading;
+    uni.showTerrain.value = yes("terrain") && !!uni.avalancheMap.value;
+    $("terrainKey").hidden = !uni.showTerrain.value;
+    request();
+  }
   function centerFeature() {
     if (!chosen) return;
     centred = true;
@@ -1171,6 +1230,7 @@ void main(){
   $("old").onclick = () => season(1);
   for (const check of document.querySelectorAll("input[type=checkbox]"))
     check.onchange = () => {
+      if (check.id === "terrain") return syncTerrain();
       if (["ski", "lift", "ava"].includes(check.id)) clear();
       dirty = true;
       request();
@@ -1314,7 +1374,10 @@ void main(){
   });
   window.addEventListener("resize", resize);
   side.onscroll = request;
-  const toggles = ["ski", "lift", "ava", "built", "wood", "roads", "names"];
+  // Append new layers so seven-switch links retain their original meaning.
+  const toggles = [
+    "ski", "lift", "ava", "built", "wood", "roads", "names", "terrain",
+  ];
   function viewLink() {
     const params = new URLSearchParams();
     params.set(
@@ -1361,8 +1424,9 @@ void main(){
     season(+(p.get("survey") === "2018"));
     [x, z, dist, yaw, tilt] = cam;
     const bits = p.get("layers");
-    if (/^[01]{7}$/.test(bits))
+    if (/^[01]{7,8}$/.test(bits))
       toggles.forEach((id, i) => ($(id).checked = bits[i] === "1"));
+    syncTerrain();
     const code = p.get("item") || "";
     if (/^[arl][0-9]+$/.test(code)) {
       const a = { a: ev[year], r: runs, l: lifts }[code[0]][+code.slice(1)];

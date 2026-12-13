@@ -9,7 +9,7 @@
     <title>Davos Klosters · 3D Ski Atlas</title>
     <meta
       name="description"
-      content="Explore the Davos Klosters ski region in 3D with piste profiles, lifts, buildings, woodland and historical avalanche surveys."
+      content="Explore the Davos Klosters ski region in 3D with piste profiles, lifts, woodland, modelled avalanche terrain and historical surveys."
     />
     <meta name="theme-color" content="#102434" />
     <link rel="icon" href="mountain.svg" />
@@ -88,8 +88,25 @@
               checked
           /></label>
         </div>
-        <div class="section">
-          <div class="heading">Historical surveys</div>
+        <div class="section" id="avalanches">
+          <div class="heading">Avalanches</div>
+          <label class="row"
+            ><span data-i="terrain"></span>Avalanche terrain<input
+              type="checkbox"
+              role="switch"
+              id="terrain"
+              autocomplete="off"
+              aria-describedby="terrainNote"
+          /></label>
+          <p id="terrainStatus" role="status" hidden></p>
+          <div id="terrainKey" class="key" hidden>
+            <span><i class="release"></i>Release areas</span>
+            <span><i class="flow"></i>Paths &amp; runout</span>
+            <p id="terrainNote">
+              10-year avalanche scenario with forest cover. No live forecast.
+              Unshaded areas can still be hazardous.
+            </p>
+          </div>
           <label class="row"
             ><span data-i="avalanche"></span>Avalanche footprints<input
               type="checkbox"
@@ -97,7 +114,7 @@
               id="ava"
               checked
           /></label>
-          <div class="tab" aria-label="Satellite image date">
+          <div class="tab" aria-label="Historical survey date">
             <button id="old">24 Jan 2018</button
             ><button id="recent" class="on">16 Jan 2019</button>
           </div>
@@ -316,6 +333,20 @@
         <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank"
           >ODbL</a
         >.
+      </p>
+      <p>
+        Avalanche terrain shows potential release areas and simulated paths
+        and runout from the
+        <a href="https://doi.org/10.16904/envidat.316" target="_blank"
+          >Graubünden avalanche model</a
+        >
+        by Y. Bühler, P. Bebi and M. Christen (WSL/SLF, 2022). The
+        <a href="https://doi.org/10.5194/nhess-22-1825-2022" target="_blank"
+          >10-year return period scenario</a
+        >
+        accounts for forest cover even when trees are hidden. The colours
+        show where avalanches could start or travel under those assumptions.
+        They cannot establish whether a route is safe today.
       </p>
       <p>
         Survey dates indicate image acquisition. The inventory is incomplete.
